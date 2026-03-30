@@ -50,6 +50,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from profiles_api import router as profiles_router
 from food_diary_api import router as food_diary_router
 from dashboard_api import router as dashboard_router
+from workout_api import router as workout_router
 
 # Database.py refatorado fica separado - NÃO interfere no sistema de threads LangGraph
 
@@ -125,6 +126,7 @@ app.add_middleware(
 app.include_router(profiles_router)
 app.include_router(food_diary_router)
 app.include_router(dashboard_router)
+app.include_router(workout_router)
 
 @app.middleware("http")
 async def add_attribution_headers(request, call_next):

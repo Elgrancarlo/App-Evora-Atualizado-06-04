@@ -16,7 +16,7 @@ from langchain.agents.middleware import SummarizationMiddleware
 from langchain_core.tools import BaseTool
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.base import BaseCheckpointSaver
-from agente.tools import tavily_search, food_vision_analyzer, get_user_profile, save_user_profile, add_food_to_diary, get_daily_nutrition_summary, get_dashboard_overview
+from agente.tools import tavily_search, food_vision_analyzer, get_user_profile, save_user_profile, add_food_to_diary, get_daily_nutrition_summary, get_dashboard_overview, generate_workout_plan
 from agente.middleware import DynamicSettingsMiddleware
 
 
@@ -166,6 +166,11 @@ def create_agent_graph(
         has_dashboard_overview = any(getattr(t, "name", None) == getattr(get_dashboard_overview, "name", "get_dashboard_overview") for t in agent_tools)
         if not has_dashboard_overview:
             agent_tools.append(get_dashboard_overview)
+
+        # Adiciona a ferramenta de geração de plano de treino semanal
+        has_workout_plan = any(getattr(t, "name", None) == getattr(generate_workout_plan, "name", "generate_workout_plan") for t in agent_tools)
+        if not has_workout_plan:
+            agent_tools.append(generate_workout_plan)
     except Exception:
         pass
 

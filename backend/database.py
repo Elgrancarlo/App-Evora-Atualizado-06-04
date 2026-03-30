@@ -249,6 +249,67 @@ async def init_database():
             CREATE INDEX IF NOT EXISTS idx_threads_user_id ON threads(user_id)
         """)
 
+        # Tabelas para planos de treino semanal (F4)
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS workout_plans (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                created_at TIMESTAMPTZ DEFAULT NOW(),
+                is_active BOOLEAN NOT NULL DEFAULT TRUE,
+                CONSTRAINT fk_workout_plans_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_workout_plans_user_id ON workout_plans(user_id)
+        """)
+        await conn.execute("""
+            DO $$
+            BEGIN
+                IF NOT EXISTS (
+                    SELECT 1 FROM information_schema.columns
+                    WHERE table_name = 'workout_plans' AND column_name = 'is_active'
+                ) THEN
+                    ALTER TABLE workout_plans ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT TRUE;
+                END IF;
+            END $$;
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_workout_plans_user_active ON workout_plans(user_id, is_active)
+        """)
+
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS workout_days (
+                id TEXT PRIMARY KEY,
+                plan_id TEXT NOT NULL,
+                day_of_week TEXT NOT NULL,
+                focus TEXT NOT NULL,
+                CONSTRAINT fk_workout_days_plan FOREIGN KEY (plan_id) REFERENCES workout_plans(id) ON DELETE CASCADE
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_workout_days_plan_id ON workout_days(plan_id)
+        """)
+
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS exercises (
+                id TEXT PRIMARY KEY,
+                day_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                sets INTEGER NOT NULL,
+                reps TEXT NOT NULL,
+                rest_seconds INTEGER NOT NULL,
+                video_url TEXT,
+                order_index INTEGER NOT NULL DEFAULT 0,
+                CONSTRAINT fk_exercises_day FOREIGN KEY (day_id) REFERENCES workout_days(id) ON DELETE CASCADE
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_exercises_day_id ON exercises(day_id)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_exercises_day_order ON exercises(day_id, order_index)
+        """)
+
 
 # ============================================================================
 # FUNÇÕES DE THREADS (CONVERSAS) - Consolidadas de server/db.py
@@ -776,3 +837,81 @@ async def delete_food_entry(entry_id: str, user_profile_id: str) -> bool:
         """, entry_id, user_profile_id)
 
         return "DELETE 1" in result
+
+
+# ============================================================================
+# FUNÇÕES DE PLANOS DE TREINO (F4)
+# ============================================================================
+
+import uuid as _uuid_module
+
+
+async def create_workout_plan(user_id: str, plan_data: dict) -> str:
+    """Deactivates existing plan and inserts new one. Returns new plan_id."""
+    pool = await get_db_pool()
+    async with pool.acquire() as conn:
+        await conn.execute(
+            "UPDATE workout_plans SET is_active = FALSE WHERE user_id = $1",
+            user_id
+        )
+        plan_id = str(_uuid_module.uuid4())
+        await conn.execute(
+            "INSERT INTO workout_plans (id, user_id, is_active) VALUES ($1, $2, TRUE)",
+            plan_id, user_id
+        )
+        for day in plan_data.get("days", []):
+            day_id = str(_uuid_module.uuid4())
+            await conn.execute(
+                "INSERT INTO workout_days (id, plan_id, day_of_week, focus) VALUES ($1, $2, $3, $4)",
+                day_id, plan_id, day["day_of_week"], day["focus"]
+            )
+            for idx, ex in enumerate(day.get("exercises", [])):
+                ex_id = str(_uuid_module.uuid4())
+                await conn.execute(
+                    "INSERT INTO exercises (id, day_id, name, sets, reps, rest_seconds, video_url, order_index) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+                    ex_id, day_id, ex["name"], ex["sets"], ex["reps"],
+                    ex["rest_seconds"], ex.get("video_url"), idx
+                )
+        return plan_id
+
+
+async def get_active_workout_plan(user_id: str):
+    """Returns active plan with nested days and exercises, or None."""
+    pool = await get_db_pool()
+    async with pool.acquire() as conn:
+        plan = await conn.fetchrow(
+            "SELECT id, user_id, created_at, is_active FROM workout_plans WHERE user_id = $1 AND is_active = TRUE LIMIT 1",
+            user_id
+        )
+        if not plan:
+            return None
+        plan_dict = dict(plan)
+        plan_dict["created_at"] = str(plan_dict["created_at"])
+        days = await conn.fetch(
+            "SELECT id, day_of_week, focus FROM workout_days WHERE plan_id = $1 ORDER BY CASE day_of_week WHEN 'segunda' THEN 1 WHEN 'terca' THEN 2 WHEN 'quarta' THEN 3 WHEN 'quinta' THEN 4 WHEN 'sexta' THEN 5 END",
+            plan_dict["id"]
+        )
+        plan_dict["days"] = []
+        for day in days:
+            day_dict = dict(day)
+            exercises = await conn.fetch(
+                "SELECT id, name, sets, reps, rest_seconds, video_url, order_index FROM exercises WHERE day_id = $1 ORDER BY order_index",
+                day_dict["id"]
+            )
+            day_dict["exercises"] = [dict(e) for e in exercises]
+            plan_dict["days"].append(day_dict)
+        return plan_dict
+
+
+async def delete_workout_plan(plan_id: str, user_id: str) -> bool:
+    """Deletes plan if owned by user. Returns True if deleted."""
+    pool = await get_db_pool()
+    async with pool.acquire() as conn:
+        existing = await conn.fetchrow(
+            "SELECT id FROM workout_plans WHERE id = $1 AND user_id = $2",
+            plan_id, user_id
+        )
+        if not existing:
+            return False
+        await conn.execute("DELETE FROM workout_plans WHERE id = $1", plan_id)
+        return True

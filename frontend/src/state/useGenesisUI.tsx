@@ -445,6 +445,9 @@ export function GenesisUIProvider({ children }: { children: React.ReactNode }) {
         });
       };
 
+      const abortController = new AbortController();
+      const abortTimeout = setTimeout(() => abortController.abort(), 5 * 60 * 1000);
+
       try {
         const res = await fetch(`/api/threads/${targetThreadId}/stream`, {
           method: "POST",
@@ -453,6 +456,7 @@ export function GenesisUIProvider({ children }: { children: React.ReactNode }) {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ content, model: activeModelId, useTavily: activeUseTavily, imageData, pageContext }),
+          signal: abortController.signal,
         });
 
         if (res.status === 401) {
@@ -578,6 +582,7 @@ export function GenesisUIProvider({ children }: { children: React.ReactNode }) {
           return { ...prev, [targetThreadId]: [...existing, fallback] };
         });
       } finally {
+        clearTimeout(abortTimeout);
         setIsSending(false);
       }
     },

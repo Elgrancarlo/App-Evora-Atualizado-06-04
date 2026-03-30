@@ -92,7 +92,11 @@ async def tavily_search(
 
 
 @tool
-async def food_vision_analyzer(image_base64: str, additional_info: str = "") -> str:
+async def food_vision_analyzer(
+    image_base64: str = "",
+    additional_info: str = "",
+    config: RunnableConfig = None,
+) -> str:
     """Analisa uma foto de alimentos e fornece estimativa detalhada dos macronutrientes.
 
     Use esta ferramenta quando o usuário enviar uma imagem de comida ou mencionar que quer analiizar uma foto.
@@ -105,13 +109,22 @@ async def food_vision_analyzer(image_base64: str, additional_info: str = "") -> 
     - Sugestões nutricionais
 
     Parâmetros:
-    - image_base64: Imagem codificada em base64
+    - image_base64: Imagem codificada em base64 (opcional — recuperada automaticamente do contexto da requisição)
     - additional_info: Informações adicionais sobre a refeição (opcional)
 
     Retorno:
     - Análise nutricional completa em formato texto
     """
     try:
+        # Se o LLM não passou image_base64 diretamente (caso típico), tenta recuperar
+        # do config.configurable.image_data.base64 injetado pelo servidor na requisição.
+        if (not image_base64 or len(image_base64) < 100) and config is not None:
+            cfg_image = (config.get("configurable", {}) or {}).get("image_data", {}) or {}
+            fallback = cfg_image.get("base64", "")
+            if fallback and len(fallback) >= 100:
+                image_base64 = fallback
+                print(f"[DEBUG] image_base64 recuperado do config.configurable ({len(image_base64)} bytes)")
+
         # Debug: Log informações sobre a imagem recebida
         print(f"[DEBUG] Recebendo análise de imagem:")
         print(f"[DEBUG] - Base64 length: {len(image_base64) if image_base64 else 0}")
@@ -119,9 +132,9 @@ async def food_vision_analyzer(image_base64: str, additional_info: str = "") -> 
         print(f"[DEBUG] - Additional info: {additional_info}")
         print(f"[DEBUG] - Timestamp: {datetime.now()}")
 
-        # Validate that image data was provided directly via the tool parameter
         if not image_base64 or len(image_base64) < 100:
             return "❌ Erro: Dados de imagem inválidos ou não encontrados para análise."
+
         # Use cached async OpenAI client (eliminates per-call client creation)
         client = _get_openai_client()
 
@@ -163,6 +176,10 @@ async def food_vision_analyzer(image_base64: str, additional_info: str = "") -> 
 
         Seja detalhado e educativo na análise, como um verdadeiro coach nutricional.
         """
+
+        # Strip data URI prefix if already present (prevents double-prefix)
+        if image_base64.startswith("data:"):
+            image_base64 = image_base64.split(",", 1)[-1]
 
         # Chama a API de visão (async, non-blocking)
         response = await client.chat.completions.create(
@@ -837,3 +854,170 @@ Continue sua jornada de saúde! Estou aqui para te ajudar em cada passo. 💪"""
 - Se o problema persistir, reinicie a aplicação
 
 Enquanto isso, posso ajudar com orientações gerais de saúde e bem-estar."""
+
+
+@tool
+async def generate_workout_plan(config: RunnableConfig) -> str:
+    """
+    Gera um plano de treino semanal personalizado (segunda a sexta) usando IA e salva no banco.
+
+    Use esta ferramenta quando o usuário pedir para criar ou gerar um plano de treino.
+    Não requer parâmetros — o perfil do usuário é obtido automaticamente.
+
+    Returns:
+        Confirmação com resumo do plano gerado.
+    """
+    import httpx
+    from datetime import datetime as _dt
+
+    user_id = _get_user_id(config)
+    if not user_id:
+        return "Erro: usuário não identificado. Faça login novamente."
+
+    print(f"[DEBUG] generate_workout_plan chamado para user_id: {user_id}")
+
+    try:
+        from database import list_profiles, create_workout_plan
+
+        # 1. Fetch profile
+        profiles = await list_profiles(user_id)
+        if not profiles:
+            return "Configure seu perfil na aba 'Objetivos' antes de gerar um plano de treino."
+
+        profile = profiles[0]
+        print(f"[DEBUG] perfil encontrado: {profile.get('name')}, objetivos: {profile.get('goals')}")
+
+        # 2. Generate workout via LLM
+        print("[DEBUG] chamando LLM para gerar plano...")
+        api_key = os.getenv("OPENROUTER_API_KEY")
+        goals = profile.get("goals") or []
+        if isinstance(goals, str):
+            goals = [goals]
+
+        # Fix 2: unique timestamp seed to prevent LLM-level caching and encourage variety
+        unique_seed = _dt.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        # Fix 1: abstract schema placeholders — no real exercise names in the example
+        json_schema_example = (
+            '{"days": ['
+            '{"day_of_week": "DIA_DA_SEMANA", "focus": "GRUPO_MUSCULAR_PRINCIPAL", '
+            '"exercises": ['
+            '{"name": "NOME_DO_EXERCICIO", "sets": 4, "reps": "FAIXA_DE_REPS", "rest_seconds": 60}'
+            ']}'
+            ']}'
+        )
+
+        prompt = (
+            "Você é um personal trainer especialista. "
+            "Crie um plano de treino semanal personalizado (segunda a sexta) para este usuário:\n\n"
+            f"Nome: {profile.get('name', 'Usuário')}\n"
+            f"Objetivo: {', '.join(goals) if goals else 'saúde geral'}\n"
+            f"Nível de atividade: {profile.get('activity_level', 'moderado')}\n"
+            f"Peso: {profile.get('weight', '?')}kg | "
+            f"Altura: {profile.get('height', '?')}cm | "
+            f"Sexo: {profile.get('sex', '?')}\n\n"
+            # Fix 2: timestamp seed
+            f"Timestamp único para variedade: {unique_seed}\n\n"
+            # Fix 2: explicit variety instructions
+            "IMPORTANTE: Gere exercícios DIFERENTES a cada treino. "
+            "Seja criativo e varie os movimentos, equipamentos e ângulos de trabalho muscular.\n"
+            "NÃO repita os mesmos exercícios de treinos anteriores. "
+            "Explore variações, equipamentos alternativos e padrões de movimento distintos.\n\n"
+            "Retorne APENAS um JSON válido com este formato (sem markdown, sem texto extra):\n"
+            # Fix 1: schema with placeholders only — no populated exercise names
+            + json_schema_example + "\n\n"
+            "Regras: exatamente 5 dias (segunda,terca,quarta,quinta,sexta), "
+            "5 exercícios por dia, nomes em português, adaptado ao objetivo do usuário. "
+            "Retorne APENAS o JSON."
+        )
+
+        plan_data_raw = None
+        async with httpx.AsyncClient(timeout=60) as client:
+            response = await client.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                # Fix 3: temperature raised to 1.0 for maximum exercise variety
+                json={
+                    "model": "google/gemini-2.5-flash",
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 1.0,
+                }
+            )
+            response.raise_for_status()
+            content = response.json()["choices"][0]["message"]["content"].strip()
+            if "```" in content:
+                parts = content.split("```")
+                content = parts[1] if len(parts) > 1 else parts[0]
+                if content.startswith("json"):
+                    content = content[4:]
+            plan_data_raw = json.loads(content.strip())
+
+        print(f"[DEBUG] LLM gerou plano com {len(plan_data_raw.get('days', []))} dias")
+
+        # 3. Search YouTube videos for each exercise via Tavily
+        days_final = []
+        tavily_key = os.getenv("TAVILY_API_KEY")
+        for day in plan_data_raw.get("days", []):
+            exercises = []
+            for idx, ex in enumerate(day.get("exercises", [])):
+                video_url = None
+                ex_name = ex.get("name", "")
+                try:
+                    if tavily_key:
+                        tavily_client = TavilySearch(api_key=tavily_key, max_results=5, topic="general")
+                        raw = await tavily_client.ainvoke(input=f"{ex_name} exercício como fazer tutorial youtube")
+                        items = raw.get("results", []) if isinstance(raw, dict) else []
+                        for r in items:
+                            url = r.get("url", "") if isinstance(r, dict) else ""
+                            if "youtube.com/watch" in url:
+                                video_url = url
+                                print(f"[DEBUG] video: {ex_name} -> {url}")
+                                break
+                except Exception as ve:
+                    print(f"[DEBUG] video search error for {ex_name}: {ve}")
+
+                exercises.append({
+                    "name": ex_name,
+                    "sets": ex.get("sets", 4),
+                    "reps": str(ex.get("reps", "10-12")),
+                    "rest_seconds": ex.get("rest_seconds", 60),
+                    "video_url": video_url,
+                    "order_index": idx,
+                })
+            days_final.append({
+                "day_of_week": day["day_of_week"],
+                "focus": day["focus"],
+                "exercises": exercises,
+            })
+
+        # 4. Save to database
+        plan_id = await create_workout_plan(user_id, {"days": days_final})
+        print(f"[DEBUG] generate_workout_plan: plano salvo com id={plan_id}")
+
+        day_labels = {
+            "segunda": "Segunda",
+            "terca": "Terça",
+            "quarta": "Quarta",
+            "quinta": "Quinta",
+            "sexta": "Sexta",
+        }
+        summary = "\n".join(
+            f"- {day_labels.get(d['day_of_week'], d['day_of_week'])}: {d['focus']} ({len(d['exercises'])} exercícios)"
+            for d in days_final
+        )
+
+        videos_found = sum(1 for d in days_final for e in d["exercises"] if e.get("video_url"))
+        total_exercises = sum(len(d["exercises"]) for d in days_final)
+
+        return (
+            "✅ Plano de treino semanal criado com sucesso!\n\n"
+            + summary
+            + f"\n\n🎥 Vídeos encontrados: {videos_found}/{total_exercises} exercícios"
+            + "\n\nAcesse a aba **Personal Trainer** para ver seu plano completo."
+        )
+
+    except Exception as e:
+        print(f"[ERROR] generate_workout_plan falhou: {e}")
+        import traceback
+        traceback.print_exc()
+        return f"Erro ao gerar plano de treino: {str(e)}"

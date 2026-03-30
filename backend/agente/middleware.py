@@ -65,16 +65,16 @@ def extract_settings_from_messages(messages) -> tuple[Optional[str], Optional[bo
 
 
 def strip_settings_messages(messages):
-    """Remove mensagens de configuração do fluxo antes do LLM e processa dados de imagem.
+    """Remove mensagens de configuração do fluxo antes do LLM.
 
     Parâmetros:
     - messages: lista de mensagens originais.
 
     Retorno:
-    - nova lista sem as mensagens {"type":"settings"} e com dados de imagem processados.
+    - nova lista sem as mensagens {"type":"settings"}, {"type":"image_data"} e
+      com contexto de página convertido em SystemMessage visível ao LLM.
     """
     cleaned = []
-    image_data = None
 
     for msg in messages or []:
         try:
@@ -87,8 +87,8 @@ def strip_settings_messages(messages):
                             if data.get("type") == "settings":
                                 continue
                             elif data.get("type") == "image_data":
-                                # Extrai dados da imagem para uso posterior
-                                image_data = data
+                                # Image data is now processed via config.configurable,
+                                # not from checkpoint history. Skip silently.
                                 continue
                             elif data.get("type") == "page_context":
                                 # Converte contexto de página em SystemMessage visível ao LLM
@@ -102,63 +102,52 @@ def strip_settings_messages(messages):
             pass
         cleaned.append(msg)
 
-    # Se há dados de imagem, chama diretamente a ferramenta de análise de alimentos
-    if image_data:
-        from langchain_core.messages import SystemMessage, AIMessage, ToolMessage
-        from agente.tools import food_vision_analyzer
+    return cleaned
 
-        # Debug: Log informações sobre os dados da imagem sendo processados
-        base64_data = image_data.get('base64', '')
-        print(f"[MIDDLEWARE-DEBUG] Processando dados de imagem:")
+
+async def process_image_from_config(runtime_config) -> Optional[str]:
+    """Processa dados de imagem vindos do config.configurable da requisição atual.
+
+    Lê image_data de runtime.config.configurable.image_data (injetado pelo servidor
+    apenas na requisição corrente, nunca persistido no checkpoint LangGraph).
+
+    Retorno:
+    - String com o resultado da análise, ou None se não houver imagem.
+    """
+    try:
+        if runtime_config is None:
+            return None
+        cfg = {}
+        if isinstance(runtime_config, dict):
+            cfg = runtime_config.get("configurable", {}) or {}
+        else:
+            cfg = getattr(runtime_config, "configurable", {}) or {}
+
+        image_data = cfg.get("image_data")
+        if not image_data:
+            return None
+
+        base64_data = image_data.get("base64", "")
+        if not base64_data or len(base64_data) < 100:
+            print("[MIDDLEWARE-DEBUG] image_data presente mas base64 inválido ou muito curto")
+            return None
+
+        print(f"[MIDDLEWARE-DEBUG] Processando imagem via config.configurable:")
         print(f"[MIDDLEWARE-DEBUG] - Base64 length: {len(base64_data)}")
         print(f"[MIDDLEWARE-DEBUG] - Base64 prefix: {base64_data[:50]}...")
         print(f"[MIDDLEWARE-DEBUG] - Media type: {image_data.get('mediaType', 'unknown')}")
 
-        try:
-            # Chama diretamente a ferramenta de análise de alimentos
-            print(f"[MIDDLEWARE-DEBUG] Chamando food_vision_analyzer diretamente...")
-            import asyncio
-            import concurrent.futures
+        from agente.tools import food_vision_analyzer
+        result = await food_vision_analyzer.ainvoke({
+            "image_base64": base64_data,
+            "additional_info": image_data.get("additional_info", "")
+        })
+        print(f"[MIDDLEWARE-DEBUG] Análise concluída, tamanho resultado: {len(str(result))}")
+        return str(result)
 
-            async def _run_vision():
-                return await food_vision_analyzer.ainvoke({
-                    "image_base64": image_data['base64'],
-                    "additional_info": ""
-                })
-
-            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-                analysis_result = pool.submit(asyncio.run, _run_vision()).result()
-            print(f"[MIDDLEWARE-DEBUG] Análise concluída, tamanho resultado: {len(str(analysis_result))}")
-
-            # Em vez de modificar a mensagem do usuário, adiciona a análise diretamente como resposta
-            print(f"[MIDDLEWARE-DEBUG] Adicionando análise como mensagem AI")
-
-            # Adiciona a análise como uma mensagem AI no fluxo
-            ai_message = AIMessage(content=str(analysis_result))
-            cleaned.append(ai_message)
-
-            # Opcional: adiciona uma mensagem do usuário simplificada se necessário
-            if cleaned and len(cleaned) > 1:
-                # Encontra e limpa a mensagem do usuário original (remove referências à imagem)
-                for i, msg in enumerate(cleaned):
-                    if hasattr(msg, 'content') and getattr(msg, 'type', None) == 'human':
-                        original_content = getattr(msg, 'content', '')
-                        # Remove qualquer referência a dados de imagem da mensagem do usuário
-                        if 'envie uma foto' in original_content.lower() or 'analis' in original_content.lower():
-                            msg.content = "Imagem enviada para análise nutricional."
-                        break
-
-            print(f"[MIDDLEWARE-DEBUG] Análise adicionada como resposta AI")
-            print(f"[MIDDLEWARE-DEBUG] - Total messages after processing: {len(cleaned)}")
-
-        except Exception as e:
-            print(f"[MIDDLEWARE-DEBUG] Erro ao chamar food_vision_analyzer: {e}")
-
-            # Em caso de erro, adiciona uma mensagem de erro
-            error_msg = AIMessage(content=f"❌ Erro ao analisar a imagem: {str(e)}")
-            cleaned.append(error_msg)
-
-    return cleaned
+    except Exception as e:
+        print(f"[MIDDLEWARE-DEBUG] Erro ao processar imagem via config: {e}")
+        return None
 
 
 class DynamicSettingsMiddleware(AgentMiddleware):
@@ -290,6 +279,15 @@ class DynamicSettingsMiddleware(AgentMiddleware):
             tools_filtered.append(tavily_search)
 
         cleaned = strip_settings_messages(getattr(request, "messages", []) or [])
+
+        # Process image from config.configurable (current request only, not checkpoint history)
+        runtime = getattr(request, "runtime", None)
+        runtime_config = getattr(runtime, "config", None)
+        image_analysis = await process_image_from_config(runtime_config)
+        if image_analysis:
+            from langchain_core.messages import AIMessage
+            cleaned = [AIMessage(content=image_analysis)] + list(cleaned)
+
         cleaned = self._inject_guardrail(cleaned, desired)
 
         new_model = getattr(request, "model", None)

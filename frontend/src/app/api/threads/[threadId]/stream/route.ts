@@ -41,18 +41,6 @@ export async function POST(req: NextRequest, context: { params: Promise<{ thread
     });
   }
 
-  // Se há dados de imagem, adiciona como sistema para que o agente saiba que há uma imagem disponível
-  if (body.imageData) {
-    messages.push({
-      role: "system",
-      content: JSON.stringify({
-        type: "image_data",
-        base64: body.imageData.base64,
-        mediaType: body.imageData.mediaType,
-        instruction: "Use a ferramenta food_vision_analyzer com estes dados de imagem quando o usuário pedir análise de alimentos."
-      }),
-    });
-  }
 
   messages.push({
     role: "user",
@@ -68,6 +56,12 @@ export async function POST(req: NextRequest, context: { params: Promise<{ thread
       configurable: {
         model_name: body.model,
         use_tavily: body.useTavily ?? false,
+        ...(body.imageData ? {
+          image_data: {
+            base64: body.imageData.base64,
+            mediaType: body.imageData.mediaType,
+          }
+        } : {}),
       },
     },
   };

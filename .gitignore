@@ -8,3 +8,13 @@ node_modules/
 .next/
 *.log
 deploy.tar.gz
+# macOS metadata
+._*
+.DS_Store
+
+# Arquivos de backup
+*.backup-*
+*.bak*
+*.backup
+docker-compose.yml.backup*
+nginx.conf.backup*
