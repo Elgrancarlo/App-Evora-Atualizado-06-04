@@ -1,0 +1,10 @@
+*.env
+.env
+.env.*
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+.next/
+*.log
+deploy.tar.gz
