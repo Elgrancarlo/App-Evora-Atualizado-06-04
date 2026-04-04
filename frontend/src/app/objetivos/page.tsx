@@ -220,7 +220,7 @@ export default function ObjetivosPage() {
 
   if (loadingProfile) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95">
+      <div className="h-full flex items-center justify-center bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95">
         <div className="w-8 h-8 border-2 border-[#1086ad] border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -228,7 +228,7 @@ export default function ObjetivosPage() {
 
   if (done) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 px-6">
+      <div className="h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 px-6 overflow-y-auto">
         <div className="text-center max-w-md">
           <div className="text-6xl mb-6">🎉</div>
           <h1 className="text-3xl font-bold text-white mb-3" style={{ fontFamily: "var(--font-condensed, sans-serif)" }}>
@@ -253,7 +253,7 @@ export default function ObjetivosPage() {
   const selectedSingle = answers[currentStep.id] as string;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 flex flex-col">
+    <div className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 flex flex-col pb-20">
       <div className="w-full h-1 bg-white/10">
         <div className="h-full bg-[#1086ad] transition-all duration-500" style={{ width: `${progress}%` }} />
       </div>

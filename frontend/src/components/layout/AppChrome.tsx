@@ -7,6 +7,9 @@ import { Sidebar } from "@/components/app/Sidebar";
 import { TopBar } from "@/components/app/TopBar";
 import { AttributionBeacon } from "@/components/AttributionBeacon";
 import { useAuth } from "@/state/useAuth";
+import BottomNav from "@/components/app/BottomNav";
+import { OfflineIndicator } from "@/components/app/OfflineIndicator";
+import { InstallPrompt } from "@/components/app/InstallPrompt";
 
 interface AppChromeProps {
   children: ReactNode;
@@ -32,7 +35,7 @@ export function AppChrome({ children }: AppChromeProps) {
 
   if (isHomePage && !token) {
     return (
-      <div className="relative h-screen overflow-hidden">
+      <div className="relative h-screen overflow-hidden" style={{ height: '100svh' }}>
         <div className="hawk-grid absolute inset-0" aria-hidden />
         <AttributionBeacon />
         <main className="h-full overflow-y-auto backdrop-blur-sm">{children}</main>
@@ -41,23 +44,24 @@ export function AppChrome({ children }: AppChromeProps) {
   }
 
   return (
-    <div className="relative h-screen overflow-hidden">
+    <div className="relative h-screen overflow-hidden" style={{ height: '100svh' }}>
       <div className="hawk-grid absolute inset-0" aria-hidden />
       <AttributionBeacon />
       <div className="relative flex h-full flex-col lg:flex-row">
+        <OfflineIndicator />
         <div className="hidden lg:block">
           <Sidebar />
         </div>
 
-        <div className="flex flex-1 flex-col lg:h-full">
+        <div className="flex min-h-0 flex-1 flex-col lg:h-full">
           <TopBar onToggleSidebar={() => setIsSidebarOpen(true)} />
-          <main className="flex-1 overflow-y-auto backdrop-blur-sm">{children}</main>
+          <main className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col backdrop-blur-sm pb-16 lg:pb-0">{children}</main>
         </div>
 
         {/* Mobile sidebar */}
         <div
           className={clsx(
-            "fixed inset-y-0 left-0 z-50 w-[min(90vw,22rem)] max-w-full transform transition-transform duration-300 lg:hidden",
+            "fixed inset-y-0 left-0 z-50 w-[min(85vw,20rem)] max-w-full transform transition-transform duration-300 lg:hidden",
             isSidebarOpen ? "translate-x-0" : "-translate-x-full",
           )}
           aria-hidden={!isSidebarOpen}
@@ -80,6 +84,8 @@ export function AppChrome({ children }: AppChromeProps) {
             aria-label="Fechar navegação"
           />
         ) : null}
+        <BottomNav />
+        <InstallPrompt />
       </div>
     </div>
   );

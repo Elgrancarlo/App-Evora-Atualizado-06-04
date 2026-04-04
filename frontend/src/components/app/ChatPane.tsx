@@ -300,14 +300,14 @@ export function ChatPane() {
 
   // Limpa a imagem selecionada ao sair da página calculadora
   useEffect(() => {
-    if (pathname !== "/calculadora" && (selectedImage || imagePreview)) {
+    if (pathname !== "/calculadora" && pathname !== "/coach" && (selectedImage || imagePreview)) {
       removeSelectedImage();
     }
   }, [pathname, selectedImage, imagePreview, removeSelectedImage]);
 
   if (!authReady) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#080d18] via-[#0c1324] to-[#05080f] px-4">
+      <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#080d18] via-[#0c1324] to-[#05080f] px-4">
         <p className="text-xs uppercase tracking-[0.45em] text-[#7f8baf]">Sincronizando credenciais…</p>
       </div>
     );
@@ -317,7 +317,7 @@ export function ChatPane() {
     const authMessage = localLoginError || loginError;
     const pageConfig = getPageConfig();
     return (
-      <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#05080f] via-[#0b1324] to-[#111a2d] px-4 py-10 sm:px-6 lg:px-10">
+      <div className="relative h-full overflow-hidden bg-gradient-to-br from-[#05080f] via-[#0b1324] to-[#111a2d] px-4 py-10 sm:px-6 lg:px-10">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,rgba(32,51,109,0.22),transparent_55%)]" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_8%,rgba(16,134,173,0.2),transparent_50%)]" />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.05),transparent)]" />
@@ -376,7 +376,7 @@ export function ChatPane() {
                   value={passkeyInput}
                   onChange={(event) => setPasskeyInput(event.target.value)}
                   placeholder="********"
-                  className="w-full rounded-2xl border border-white/15 bg-[#050b16] px-4 py-3 text-sm text-white placeholder:text-[#5f6785] focus:border-[#1086ad] focus:outline-none focus:ring-1 focus:ring-[#1086ad]"
+                  className="w-full rounded-2xl border border-white/15 bg-[#050b16] px-4 py-3 text-[16px] text-white placeholder:text-[#5f6785] focus:border-[#1086ad] focus:outline-none focus:ring-1 focus:ring-[#1086ad]"
                 />
                 {authMessage ? (
                   <Alert variant="error" className="mt-3">
@@ -405,22 +405,22 @@ export function ChatPane() {
   }
 
   return (
-    <div className="flex min-h-screen flex-1 flex-col bg-gradient-to-br from-[#05080f] via-[#0a1426] to-[#080d18]">
-      <header className="flex flex-col gap-2 border-b border-white/5 bg-[#090f1c]/85 px-4 py-4 text-[#dfdecf] shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:px-6 sm:py-5 lg:h-24 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+    <div className="flex h-full flex-col overflow-hidden bg-gradient-to-br from-[#05080f] via-[#0a1426] to-[#080d18]">
+      <header className="flex flex-col gap-1 border-b border-white/5 bg-[#090f1c]/85 px-4 py-2 text-[#dfdecf] shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:px-6 lg:py-4 lg:h-24 lg:flex-row lg:items-center lg:justify-between lg:px-10">
         <div className="space-y-1">
-          <div className="text-[11px] uppercase tracking-[0.4em] text-[#05adca]/75">Painel de Controle</div>
-          <div className="text-2xl font-bold uppercase text-white sm:text-3xl" style={{ fontFamily: "var(--font-condensed)" }}>
+          <div className="hidden lg:block text-[11px] uppercase tracking-[0.4em] text-[#05adca]/75">Painel de Controle</div>
+          <div className="text-base font-bold uppercase text-white lg:text-3xl" style={{ fontFamily: "var(--font-condensed)" }}>
             Sessão {sessionLabel}
           </div>
         </div>
-        <div className="text-[11px] uppercase tracking-[0.35em] text-[#7f8baf]">
+        <div className="hidden lg:block text-[11px] uppercase tracking-[0.35em] text-[#7f8baf]">
           {hasActiveSession ? `${messages.length} mensagens registradas` : "Selecione uma thread"}
         </div>
       </header>
 
       <main
         ref={mainRef}
-        className="relative flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-6 text-[#dfdecf] sm:px-6 lg:px-10"
+        className="relative flex flex-1 flex-col gap-5 overflow-y-auto min-h-0 px-4 py-6 text-[#dfdecf] sm:px-6 lg:px-10"
       >
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(32,51,109,0.22),transparent_60%)]" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(242,101,49,0.12),transparent_55%)]" />
@@ -553,7 +553,10 @@ export function ChatPane() {
       </main>
 
       {hasActiveSession ? (
-        <footer className="border-t border-white/5 bg-[#090f1c]/80 px-4 py-5 backdrop-blur-2xl sm:px-6 lg:px-10">
+        <footer
+          className="border-t border-white/5 bg-[#090f1c]/80 px-4 pt-5 backdrop-blur-2xl sm:px-6 lg:px-10"
+          style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+        >
           <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
             <div className="flex-1">
               <label className="mb-2 block text-[11px] uppercase tracking-[0.35em] text-[#7f8baf]">
@@ -561,25 +564,26 @@ export function ChatPane() {
               </label>
 
               {/* Preview da imagem selecionada - apenas na calculadora */}
-              {pathname === "/calculadora" && imagePreview && (
-                <div className="mb-3 relative">
+              {(pathname === "/calculadora" || pathname === "/coach") && imagePreview && (
+                <div className="mb-2 flex items-center gap-3 rounded-xl border border-[#1086ad]/30 bg-[#1086ad]/10 px-3 py-2">
                   <Image
                     src={imagePreview}
-                    alt="Preview da imagem selecionada"
-                    width={200}
-                    height={150}
-                    className="rounded-xl border border-white/20 object-cover"
+                    alt="Preview"
+                    width={48}
+                    height={48}
+                    className="h-12 w-12 rounded-lg border border-white/20 object-cover flex-shrink-0"
                   />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-[#05adca] font-medium">📸 Imagem selecionada</p>
+                    <p className="text-[11px] text-[#9ba3c0] truncate">Pronta para análise nutricional</p>
+                  </div>
                   <button
                     type="button"
                     onClick={removeSelectedImage}
-                    className="absolute -top-2 -right-2 rounded-full bg-red-500 text-white w-6 h-6 flex items-center justify-center text-sm font-bold hover:bg-red-600 transition-colors"
+                    className="flex-shrink-0 rounded-full bg-red-500/80 text-white h-8 w-8 flex items-center justify-center text-sm font-bold hover:bg-red-600 transition-colors"
                   >
                     ×
                   </button>
-                  <p className="mt-2 text-xs text-[#9ba3c0]">
-                    📸 Imagem pronta para análise nutricional
-                  </p>
                 </div>
               )}
 
@@ -587,16 +591,16 @@ export function ChatPane() {
                 ref={textareaRef}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                placeholder={selectedImage && pathname === "/calculadora"
+                placeholder={selectedImage && (pathname === "/calculadora" || pathname === "/coach")
                   ? "Adicione um comentário sobre a imagem (opcional) ou deixe em branco para análise automática..."
                   : (isLoading ? "Carregando..." : getPageConfig().placeholder)
                 }
-                className="h-28 w-full resize-none rounded-2xl border border-white/15 bg-gradient-to-br from-[#070b14] to-[#111b33] px-5 py-4 text-sm text-white placeholder:text-[#5c6383] shadow-[0_35px_80px_rgba(0,0,0,0.55)] focus:border-[#1086ad] focus:outline-none focus:ring-2 focus:ring-[#1086ad]/70 sm:h-32 lg:h-[110px]"
+                className="min-h-[56px] max-h-[200px] h-28 w-full resize-none rounded-2xl border border-white/15 bg-gradient-to-br from-[#070b14] to-[#111b33] px-5 py-4 text-[16px] text-white placeholder:text-[#5c6383] shadow-[0_35px_80px_rgba(0,0,0,0.55)] focus:border-[#1086ad] focus:outline-none focus:ring-2 focus:ring-[#1086ad]/70 sm:h-32 lg:h-[110px]"
                 disabled={isLoading}
               />
 
               {/* Botões de ação - apenas na calculadora */}
-              {pathname === "/calculadora" && (
+              {(pathname === "/calculadora" || pathname === "/coach") && (
                 <div className="mt-3 flex gap-2">
                   <label className="relative cursor-pointer">
                     <input
@@ -606,7 +610,20 @@ export function ChatPane() {
                       className="absolute inset-0 opacity-0 cursor-pointer"
                     />
                     <span className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.35em] text-white hover:border-[#1086ad] hover:bg-[#1086ad]/10 transition-all">
-                      📸 Foto do Alimento
+                      📸 Galeria
+                    </span>
+                  </label>
+
+                  <label className="relative cursor-pointer sm:hidden">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleImageSelect}
+                      className="absolute inset-0 opacity-0 cursor-pointer"
+                    />
+                    <span className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.35em] text-white hover:border-[#1086ad] hover:bg-[#1086ad]/10 transition-all">
+                      📷 Câmera
                     </span>
                   </label>
 
@@ -625,16 +642,16 @@ export function ChatPane() {
             <div className="flex w-full items-end sm:w-auto sm:pt-[30px]">
               <Button
                 type="submit"
-                disabled={isLoading || isSending || (!draft.trim() && !(selectedImage && pathname === "/calculadora"))}
+                disabled={isLoading || isSending || (!draft.trim() && !(selectedImage && (pathname === "/calculadora" || pathname === "/coach")))}
                 className="h-12 w-full px-6 text-[11px] sm:h-[110px] sm:w-auto sm:px-10"
               >
-                {selectedImage && pathname === "/calculadora" ? "Analisar" : "Enviar"}
+                {selectedImage && (pathname === "/calculadora" || pathname === "/coach") ? "Analisar" : "Enviar"}
               </Button>
             </div>
           </form>
           <div className="mt-3 text-[11px] uppercase tracking-[0.3em] text-[#7f8baf]">
             Sessão atual: <span className="text-white">{sessionLabel}</span>
-            {selectedImage && pathname === "/calculadora" && <span className="ml-4 text-[#05adca]">📸 Foto selecionada</span>}
+            {selectedImage && (pathname === "/calculadora" || pathname === "/coach") && <span className="ml-4 text-[#05adca]">📸 Foto selecionada</span>}
           </div>
         </footer>
       ) : null}

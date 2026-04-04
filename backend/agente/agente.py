@@ -16,7 +16,7 @@ from langchain.agents.middleware import SummarizationMiddleware
 from langchain_core.tools import BaseTool
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.base import BaseCheckpointSaver
-from agente.tools import tavily_search, food_vision_analyzer, get_user_profile, save_user_profile, add_food_to_diary, get_daily_nutrition_summary, get_dashboard_overview, generate_workout_plan
+from agente.tools import tavily_search, food_vision_analyzer, get_user_profile, save_user_profile, add_food_to_diary, get_daily_nutrition_summary, get_dashboard_overview, generate_workout_plan, generate_meal_plan
 from agente.middleware import DynamicSettingsMiddleware
 
 
@@ -60,6 +60,8 @@ DEFAULT_SYSTEM_PROMPT = os.getenv(
         "- Diário: registre com add_food_to_diary, mostre progresso com get_daily_nutrition_summary\n"
         "- Perfil: na aba 'Objetivos', colete dados por conversa e use save_user_profile\n"
         "- Dashboard: use get_dashboard_overview para visão geral\n"
+        "- Plano alimentar semanal: quando usuário pedir para gerar/criar plano alimentar ou dieta semanal, use OBRIGATORIAMENTE generate_meal_plan (salva automaticamente no banco, 7 dias, 4 refeições por dia)\n"
+        "- Plano de treino: quando usuário pedir para gerar/criar plano de treino semanal, use OBRIGATORIAMENTE generate_workout_plan\n"
         "- Antes de dar respostas completas, faça 1-2 perguntas se precisar de contexto (quantidades, preferências, nível)\n"
         "- Base científica, tom motivacional, recomende profissional quando necessário\n\n"
 
@@ -171,6 +173,11 @@ def create_agent_graph(
         has_workout_plan = any(getattr(t, "name", None) == getattr(generate_workout_plan, "name", "generate_workout_plan") for t in agent_tools)
         if not has_workout_plan:
             agent_tools.append(generate_workout_plan)
+
+        # Adiciona a ferramenta de geração de plano alimentar semanal
+        has_meal_plan = any(getattr(t, "name", None) == getattr(generate_meal_plan, "name", "generate_meal_plan") for t in agent_tools)
+        if not has_meal_plan:
+            agent_tools.append(generate_meal_plan)
     except Exception:
         pass
 

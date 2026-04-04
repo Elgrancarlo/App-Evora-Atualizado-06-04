@@ -51,15 +51,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const stored = typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
     if (stored) {
-      setToken(stored);
-      // Extrai informações do usuário do JWT
+      // Check token expiry before restoring - never silently use a stale token
       const payload = decodeJWT(stored);
-      if (payload && payload.user_id) {
-        setUser({
-          id: payload.user_id,
-          email: payload.sub || '',
-          name: payload.name || payload.sub || 'Usuário'
-        });
+      const isExpired = !payload || !payload.exp || (payload.exp * 1000 < Date.now());
+      if (isExpired) {
+        localStorage.removeItem(STORAGE_KEY);
+      } else {
+        setToken(stored);
+        // Extrai informações do usuário do JWT
+        if (payload && payload.user_id) {
+          setUser({
+            id: payload.user_id,
+            email: payload.sub || "",
+            name: payload.name || payload.sub || "Usuário"
+          });
+        }
       }
     }
     setIsReady(true);

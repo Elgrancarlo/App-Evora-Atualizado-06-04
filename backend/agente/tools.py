@@ -1021,3 +1021,114 @@ async def generate_workout_plan(config: RunnableConfig) -> str:
         import traceback
         traceback.print_exc()
         return f"Erro ao gerar plano de treino: {str(e)}"
+
+
+@tool
+async def generate_meal_plan(config: RunnableConfig) -> str:
+    """
+    Gera um plano alimentar semanal personalizado (segunda a domingo) usando IA e salva no banco.
+
+    Use esta ferramenta quando o usuario pedir para criar ou gerar um plano alimentar/dieta.
+    Nao requer parametros - o perfil do usuario e obtido automaticamente.
+
+    Returns:
+        Confirmacao com resumo do plano gerado.
+    """
+    import httpx
+    from datetime import datetime as _dt
+
+    user_id = _get_user_id(config)
+    if not user_id:
+        return "Erro: usuario nao identificado. Faca login novamente."
+
+    print(f"[DEBUG] generate_meal_plan chamado para user_id: {user_id}")
+
+    try:
+        from database import list_profiles, create_meal_plan
+
+        profiles = await list_profiles(user_id)
+        if not profiles:
+            return "Configure seu perfil na aba 'Objetivos' antes de gerar um plano alimentar."
+
+        profile = profiles[0]
+        goals = profile.get("goals") or []
+        if isinstance(goals, str):
+            goals = [goals]
+
+        restrictions = profile.get("dietary_restrictions") or []
+        if isinstance(restrictions, str):
+            restrictions = [restrictions]
+
+        unique_seed = _dt.now().strftime("%Y-%m-%d %H:%M:%S")
+        api_key = os.getenv("OPENROUTER_API_KEY")
+
+        prompt = (
+            "Voce e um nutricionista especialista. "
+            "Crie um plano alimentar semanal personalizado (segunda a domingo) para este usuario:\n\n"
+            f"Nome: {profile.get('name', 'Usuario')}\n"
+            f"Objetivo: {', '.join(goals) if goals else 'saude geral'}\n"
+            f"Nivel de atividade: {profile.get('activity_level', 'moderado')}\n"
+            f"Peso: {profile.get('weight', '?')}kg | "
+            f"Altura: {profile.get('height', '?')}cm | "
+            f"Sexo: {profile.get('sex', '?')}\n"
+            f"Restricoes alimentares: {', '.join(restrictions) if restrictions else 'nenhuma'}\n\n"
+            f"Timestamp unico: {unique_seed}\n\n"
+            "Retorne APENAS um JSON valido com este formato exato (sem markdown, sem texto extra):\n"
+            '{"days": ['
+            '{"day_of_week": "segunda", "meals": ['
+            '{"meal_type": "cafe_da_manha", "meal_time": "08:00", "order_index": 0, "items": ['
+            '{"food_name": "NOME_ALIMENTO", "quantity": "QUANTIDADE", "calories": 100, "proteins": 10, "carbs": 15, "fats": 3, "substitutions": ["OPCAO_1", "OPCAO_2"]}'
+            ']},'
+            '{"meal_type": "almoco", "meal_time": "12:30", "order_index": 1, "items": [...]},'
+            '{"meal_type": "lanche_tarde", "meal_time": "16:00", "order_index": 2, "items": [...]},'
+            '{"meal_type": "jantar", "meal_time": "19:30", "order_index": 3, "items": [...]}'
+            ']},'
+            '...mais 6 dias...'
+            ']}\n\n'
+            "Regras:\n"
+            "- Exatamente 7 dias (segunda, terca, quarta, quinta, sexta, sabado, domingo)\n"
+            "- 4 refeicoes por dia: cafe_da_manha, almoco, lanche_tarde, jantar\n"
+            "- 2-4 itens por refeicao com quantidade em gramas/unidades\n"
+            "- Inclua calorias e macros estimados por item\n"
+            "- Inclua 1-2 substituicoes por item quando relevante\n"
+            "- Adapte as restricoes e objetivos do usuario\n"
+            "- Varie os alimentos ao longo da semana\n"
+            "- Retorne APENAS o JSON valido."
+        )
+
+        async with httpx.AsyncClient(timeout=90) as client:
+            response = await client.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                json={
+                    "model": "google/gemini-2.5-flash",
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7,
+                }
+            )
+            response.raise_for_status()
+            content_raw = response.json()["choices"][0]["message"]["content"].strip()
+            if "```" in content_raw:
+                parts = content_raw.split("```")
+                content_raw = parts[1] if len(parts) > 1 else parts[0]
+                if content_raw.startswith("json"):
+                    content_raw = content_raw[4:]
+            plan_data_raw = json.loads(content_raw.strip())
+
+        print(f"[DEBUG] LLM gerou plano alimentar com {len(plan_data_raw.get('days', []))} dias")
+
+        plan_id = await create_meal_plan(user_id, plan_data_raw)
+        print(f"[DEBUG] generate_meal_plan: plano salvo com id={plan_id}")
+
+        total_days = len(plan_data_raw.get("days", []))
+
+        return (
+            f"Plano alimentar semanal criado com sucesso! ({total_days} dias)\n\n"
+            "Acesse a aba **Dieta** para ver seu plano completo com todas as refeicoes."
+        )
+
+    except Exception as e:
+        print(f"[ERROR] generate_meal_plan falhou: {e}")
+        import traceback
+        traceback.print_exc()
+        return f"Erro ao gerar plano alimentar: {str(e)}"

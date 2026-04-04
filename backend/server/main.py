@@ -51,6 +51,7 @@ from profiles_api import router as profiles_router
 from food_diary_api import router as food_diary_router
 from dashboard_api import router as dashboard_router
 from workout_api import router as workout_router
+from meal_plan_api import router as meal_plan_router
 
 # Database.py refatorado fica separado - NÃO interfere no sistema de threads LangGraph
 
@@ -127,6 +128,7 @@ app.include_router(profiles_router)
 app.include_router(food_diary_router)
 app.include_router(dashboard_router)
 app.include_router(workout_router)
+app.include_router(meal_plan_router)
 
 @app.middleware("http")
 async def add_attribution_headers(request, call_next):

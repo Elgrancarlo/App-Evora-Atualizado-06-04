@@ -35,7 +35,7 @@ export function TopBar({ onToggleSidebar }: TopBarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex flex-col gap-3 border-b border-white/10 bg-[rgba(9,14,26,0.9)] px-4 py-3 text-[#dfdecf] shadow-[0_25px_80px_rgba(0,0,0,0.45)] backdrop-blur-2xl sm:px-6 md:flex-row md:items-center md:justify-between md:px-8">
+      <header className="sticky top-0 z-30 flex flex-row items-center justify-between border-b border-white/10 bg-[rgba(9,14,26,0.9)] px-4 py-2 text-[#dfdecf] shadow-[0_25px_80px_rgba(0,0,0,0.45)] backdrop-blur-2xl sm:px-6 md:px-8">
         <div className="flex items-center gap-3 md:items-center">
           <button
             type="button"
@@ -82,7 +82,7 @@ export function TopBar({ onToggleSidebar }: TopBarProps) {
             </Link>
           </nav>
         </div>
-        <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-end sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {hasAccess ? (
             <>
               <Switch

@@ -310,6 +310,56 @@ async def init_database():
             CREATE INDEX IF NOT EXISTS idx_exercises_day_order ON exercises(day_id, order_index)
         """)
 
+        # === MEAL PLAN TABLES ===
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS meal_plans (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                created_at TIMESTAMPTZ DEFAULT NOW(),
+                is_active BOOLEAN NOT NULL DEFAULT TRUE,
+                CONSTRAINT fk_meal_plans_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_meal_plans_user_id ON meal_plans(user_id)
+        """)
+
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS meal_days (
+                id TEXT PRIMARY KEY,
+                plan_id TEXT NOT NULL,
+                day_of_week TEXT NOT NULL,
+                CONSTRAINT fk_meal_days_plan FOREIGN KEY (plan_id) REFERENCES meal_plans(id) ON DELETE CASCADE
+            )
+        """)
+
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS meals (
+                id TEXT PRIMARY KEY,
+                day_id TEXT NOT NULL,
+                meal_type TEXT NOT NULL,
+                meal_time TEXT,
+                order_index INTEGER NOT NULL DEFAULT 0,
+                CONSTRAINT fk_meals_day FOREIGN KEY (day_id) REFERENCES meal_days(id) ON DELETE CASCADE
+            )
+        """)
+
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS meal_items (
+                id TEXT PRIMARY KEY,
+                meal_id TEXT NOT NULL,
+                food_name TEXT NOT NULL,
+                quantity TEXT NOT NULL,
+                calories REAL,
+                proteins REAL,
+                carbs REAL,
+                fats REAL,
+                substitutions TEXT,
+                order_index INTEGER NOT NULL DEFAULT 0,
+                CONSTRAINT fk_meal_items_meal FOREIGN KEY (meal_id) REFERENCES meals(id) ON DELETE CASCADE
+            )
+        """)
+
 
 # ============================================================================
 # FUNÇÕES DE THREADS (CONVERSAS) - Consolidadas de server/db.py
@@ -914,4 +964,114 @@ async def delete_workout_plan(plan_id: str, user_id: str) -> bool:
         if not existing:
             return False
         await conn.execute("DELETE FROM workout_plans WHERE id = $1", plan_id)
+        return True
+
+
+# ============================================================================
+# FUNÇÕES DE PLANO ALIMENTAR
+# ============================================================================
+
+async def create_meal_plan(user_id: str, plan_data: dict) -> str:
+    """Deactivates existing meal plan and inserts new one. Returns new plan_id."""
+    import uuid as _uuid_module
+    import json as _json
+    pool = await get_db_pool()
+    async with pool.acquire() as conn:
+        await conn.execute(
+            "UPDATE meal_plans SET is_active = FALSE WHERE user_id = $1",
+            user_id
+        )
+        plan_id = str(_uuid_module.uuid4())
+        await conn.execute(
+            "INSERT INTO meal_plans (id, user_id, is_active) VALUES ($1, $2, TRUE)",
+            plan_id, user_id
+        )
+        for day in plan_data.get("days", []):
+            day_id = str(_uuid_module.uuid4())
+            await conn.execute(
+                "INSERT INTO meal_days (id, plan_id, day_of_week) VALUES ($1, $2, $3)",
+                day_id, plan_id, day["day_of_week"]
+            )
+            for meal_idx, meal in enumerate(day.get("meals", [])):
+                meal_id = str(_uuid_module.uuid4())
+                await conn.execute(
+                    "INSERT INTO meals (id, day_id, meal_type, meal_time, order_index) VALUES ($1, $2, $3, $4, $5)",
+                    meal_id, day_id, meal["meal_type"], meal.get("meal_time"), meal_idx
+                )
+                for item_idx, item in enumerate(meal.get("items", [])):
+                    item_id = str(_uuid_module.uuid4())
+                    subs = item.get("substitutions", [])
+                    subs_str = _json.dumps(subs, ensure_ascii=False) if subs else None
+                    await conn.execute(
+                        "INSERT INTO meal_items (id, meal_id, food_name, quantity, calories, proteins, carbs, fats, substitutions, order_index) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+                        item_id, meal_id, item["food_name"], item["quantity"],
+                        item.get("calories"), item.get("proteins"),
+                        item.get("carbs"), item.get("fats"),
+                        subs_str, item_idx
+                    )
+        return plan_id
+
+
+async def get_active_meal_plan(user_id: str):
+    """Returns active meal plan with nested days/meals/items, or None."""
+    import json as _json
+    pool = await get_db_pool()
+    async with pool.acquire() as conn:
+        plan = await conn.fetchrow(
+            "SELECT id, user_id, created_at, is_active FROM meal_plans WHERE user_id = $1 AND is_active = TRUE LIMIT 1",
+            user_id
+        )
+        if not plan:
+            return None
+        plan_dict = dict(plan)
+        plan_dict["created_at"] = str(plan_dict["created_at"])
+        days = await conn.fetch(
+            """SELECT id, day_of_week FROM meal_days WHERE plan_id = $1
+               ORDER BY CASE day_of_week
+                 WHEN 'segunda' THEN 1 WHEN 'terca' THEN 2 WHEN 'quarta' THEN 3
+                 WHEN 'quinta' THEN 4 WHEN 'sexta' THEN 5 WHEN 'sabado' THEN 6
+                 WHEN 'domingo' THEN 7 ELSE 8 END""",
+            plan_dict["id"]
+        )
+        plan_dict["days"] = []
+        for day in days:
+            day_dict = dict(day)
+            meals = await conn.fetch(
+                "SELECT id, meal_type, meal_time, order_index FROM meals WHERE day_id = $1 ORDER BY order_index",
+                day_dict["id"]
+            )
+            day_dict["meals"] = []
+            for meal in meals:
+                meal_dict = dict(meal)
+                items = await conn.fetch(
+                    "SELECT id, food_name, quantity, calories, proteins, carbs, fats, substitutions, order_index FROM meal_items WHERE meal_id = $1 ORDER BY order_index",
+                    meal_dict["id"]
+                )
+                meal_dict["items"] = []
+                for item in items:
+                    item_dict = dict(item)
+                    if item_dict.get("substitutions"):
+                        try:
+                            item_dict["substitutions"] = _json.loads(item_dict["substitutions"])
+                        except Exception:
+                            item_dict["substitutions"] = []
+                    else:
+                        item_dict["substitutions"] = []
+                    meal_dict["items"].append(item_dict)
+                day_dict["meals"].append(meal_dict)
+            plan_dict["days"].append(day_dict)
+        return plan_dict
+
+
+async def delete_meal_plan(plan_id: str, user_id: str) -> bool:
+    """Deletes meal plan if owned by user. Returns True if deleted."""
+    pool = await get_db_pool()
+    async with pool.acquire() as conn:
+        existing = await conn.fetchrow(
+            "SELECT id FROM meal_plans WHERE id = $1 AND user_id = $2",
+            plan_id, user_id
+        )
+        if not existing:
+            return False
+        await conn.execute("DELETE FROM meal_plans WHERE id = $1", plan_id)
         return True

@@ -89,7 +89,7 @@ export default function DiaPage() {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
         <Link
           href="/personal-trainer"
           className="text-[#9ba3c0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
@@ -118,7 +118,7 @@ export default function DiaPage() {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
         <Link
           href="/personal-trainer"
           className="text-[#9ba3c0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
@@ -143,7 +143,7 @@ export default function DiaPage() {
 
   if (!workoutDay) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
         <Link
           href="/personal-trainer"
           className="text-[#9ba3c0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
@@ -172,7 +172,7 @@ export default function DiaPage() {
   );
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+    <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
       <Link
         href="/personal-trainer"
         className="text-[#9ba3c0] hover:text-white flex items-center gap-2 mb-6 transition-colors"

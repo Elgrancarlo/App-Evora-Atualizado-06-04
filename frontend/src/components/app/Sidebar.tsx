@@ -49,6 +49,12 @@ export function Sidebar({ isMobile = false }: SidebarProps) {
       description: "Treinos personalizados"
     },
     {
+      href: "/dieta",
+      label: "Plano Alimentar",
+      icon: "🥗",
+      description: "Seu plano alimentar semanal"
+    },
+    {
       href: "/calculadora",
       label: "Nutrição",
       icon: "🍽️",

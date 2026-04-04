@@ -79,18 +79,25 @@ export default function PersonalTrainerPage() {
         return;
       }
 
+      if (res.status === 401) {
+        // Expired or invalid token - clear it and redirect to login
+        localStorage.removeItem(STORAGE_KEY);
+        router.push("/");
+        return;
+      }
+
       if (!res.ok) {
-        setHasPlan(false);
-        setPlan(null);
+        // Other errors (500, etc.) - show nothing but do NOT hide an existing plan
+        console.error("fetchPlan error:", res.status);
         return;
       }
 
       const data = await res.json();
       setPlan(data);
       setHasPlan(true);
-    } catch {
-      setHasPlan(false);
-      setPlan(null);
+    } catch (err) {
+      console.error('fetchPlan network error:', err);
+      // Network error - preserve existing plan state
     } finally {
       setIsLoading(false);
     }
@@ -170,7 +177,7 @@ export default function PersonalTrainerPage() {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
         <div className="mb-8">
           <div className="h-8 w-48 bg-white/10 rounded animate-pulse mb-2" />
           <div className="h-4 w-64 bg-white/10 rounded animate-pulse" />
@@ -194,7 +201,7 @@ export default function PersonalTrainerPage() {
 
   if (isGenerating) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6 flex items-center justify-center">
+      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6 flex items-center justify-center">
         <div className="text-center">
           <div className="inline-block w-12 h-12 border-4 border-[#1086ad]/30 border-t-[#1086ad] rounded-full animate-spin mb-6" />
           <h2
@@ -213,7 +220,7 @@ export default function PersonalTrainerPage() {
 
   if (!hasPlan || !plan) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6 flex items-center justify-center">
+      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6 flex items-center justify-center">
         <div className="text-center max-w-md">
           <div className="text-6xl mb-6">&#127947;</div>
           <h2
@@ -242,7 +249,7 @@ export default function PersonalTrainerPage() {
   );
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+    <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
       <div className="mb-8">
         <h1
           className="text-3xl font-bold text-white"
