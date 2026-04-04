@@ -1,13 +1,9 @@
-*.env
-.env
-.env.*
 __pycache__/
 *.pyc
 *.pyo
 node_modules/
 .next/
 *.log
-deploy.tar.gz
 # macOS metadata
 ._*
 .DS_Store
@@ -19,5 +15,3 @@ deploy.tar.gz
 docker-compose.yml.backup*
 nginx.conf.backup*
 # Backups e arquivos grandes
-*.tar.gz
-deploy.tar.gz
