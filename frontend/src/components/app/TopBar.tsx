@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -32,15 +33,14 @@ export function TopBar({ onToggleSidebar }: TopBarProps) {
     setIsMounted(true);
   }, []);
 
-
   return (
     <>
-      <header className="sticky top-0 z-30 flex flex-row items-center justify-between border-b border-white/10 bg-[rgba(9,14,26,0.9)] px-4 py-2 text-[#dfdecf] shadow-[0_25px_80px_rgba(0,0,0,0.45)] backdrop-blur-2xl sm:px-6 md:px-8">
+      <header className="sticky top-0 z-30 flex flex-row items-center justify-between border-b border-white/[0.06] bg-[#1C1C1C] px-4 py-2 text-white sm:px-6 md:px-8">
         <div className="flex items-center gap-3 md:items-center">
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/20 bg-white/5 text-white transition hover:border-[#1086ad] hover:bg-[#1086ad]/15 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white transition hover:border-[#E8000D] hover:bg-[#E8000D]/10 lg:hidden"
             aria-label="Abrir menu"
           >
             <span className="flex flex-col gap-1.5">
@@ -49,22 +49,32 @@ export function TopBar({ onToggleSidebar }: TopBarProps) {
               <span className="block h-0.5 w-5 bg-white" />
             </span>
           </button>
-          <div>
-            <p
-              className="text-xl font-black uppercase text-white sm:text-2xl"
-              style={{ fontFamily: "var(--font-condensed)" }}
-            >
-              COACH AI
-            </p>
+          <div className="flex items-center gap-2">
+            <Image
+              src="/logo-mark.png"
+              alt="Coach AI"
+              width={32}
+              height={32}
+              className="h-8 w-auto object-contain lg:hidden"
+              priority
+            />
+            <Image
+              src="/logo.png"
+              alt="Coach AI"
+              width={120}
+              height={36}
+              className="hidden h-8 w-auto object-contain lg:block"
+              priority
+            />
           </div>
-          <nav className="hidden items-center gap-2 text-[12px] uppercase tracking-[0.25em] md:flex">
+          <nav className="hidden items-center gap-1 text-[12px] uppercase tracking-[0.25em] md:flex">
             <Link
               href="/"
               className={clsx(
-                "rounded-full border px-3 py-2 transition sm:px-4",
+                "rounded-lg px-3 py-2 transition sm:px-4",
                 pathname === "/"
-                  ? "border-white/60 bg-white/10 text-white"
-                  : "border-transparent text-[#9ba3c0] hover:border-white/20 hover:bg-white/5",
+                  ? "bg-[#E8000D]/10 text-white"
+                  : "text-[#A0A0A0] hover:bg-white/5 hover:text-white",
               )}
             >
               Console
@@ -72,10 +82,10 @@ export function TopBar({ onToggleSidebar }: TopBarProps) {
             <Link
               href="/history"
               className={clsx(
-                "rounded-full border px-3 py-2 transition sm:px-4",
+                "rounded-lg px-3 py-2 transition sm:px-4",
                 pathname === "/history"
-                  ? "border-white/60 bg-white/10 text-white"
-                  : "border-transparent text-[#9ba3c0] hover:border-white/20 hover:bg-white/5",
+                  ? "bg-[#E8000D]/10 text-white"
+                  : "text-[#A0A0A0] hover:bg-white/5 hover:text-white",
               )}
             >
               Histórico
@@ -96,13 +106,13 @@ export function TopBar({ onToggleSidebar }: TopBarProps) {
                 variant="ghost"
                 size="sm"
                 onClick={logout}
-                className="border border-white/20 text-[10px] uppercase tracking-[0.4em]"
+                className="border border-white/10 text-[10px] uppercase tracking-[0.4em] hover:border-[#E8000D] hover:bg-[#E8000D]/10"
               >
                 Sair
               </Button>
             </>
           ) : (
-            <div className="flex justify-start text-[11px] uppercase tracking-[0.35em] text-[#7f8baf] sm:justify-end">
+            <div className="flex justify-start text-[11px] uppercase tracking-[0.35em] text-[#A0A0A0] sm:justify-end">
               Aguardando autenticação
             </div>
           )}
@@ -110,19 +120,19 @@ export function TopBar({ onToggleSidebar }: TopBarProps) {
       </header>
       {isMounted && isModelPanelOpen
         ? createPortal(
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(4,6,12,0.92)] px-6 py-10 backdrop-blur-2xl">
-              <div className="relative w-full max-w-4xl rounded-[32px] border border-white/15 bg-gradient-to-br from-[#090f1c]/95 via-[#0e1525]/95 to-[#05080f]/95 p-8 text-[#dfdecf] shadow-[0_40px_90px_rgba(0,0,0,0.75)] ring-1 ring-white/10">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6 py-10">
+              <div className="relative w-full max-w-4xl rounded-2xl border border-white/10 bg-[#1E1E1E] p-8 text-white">
                 <div className="mb-6 flex items-center justify-between">
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.4em] text-[#05adca]/70">Seleção de Modelo</p>
-                    <h2 className="text-3xl font-black uppercase" style={{ fontFamily: "var(--font-condensed)" }}>
+                    <p className="text-[11px] uppercase tracking-[0.4em] text-[#E8000D]">Seleção de Modelo</p>
+                    <h2 className="text-3xl font-bold uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                       Ajuste tático
                     </h2>
                   </div>
                   <button
                     type="button"
                     onClick={() => setIsModelPanelOpen(false)}
-                    className="rounded-full border border-white/20 px-4 py-2 text-sm uppercase tracking-[0.35em] text-[#dfdecf] hover:border-[#1086ad]"
+                    className="rounded-full border border-white/20 px-4 py-2 text-sm uppercase tracking-[0.35em] text-white hover:border-[#E8000D]"
                   >
                     Fechar
                   </button>
@@ -138,21 +148,21 @@ export function TopBar({ onToggleSidebar }: TopBarProps) {
                           setIsModelPanelOpen(false);
                         }}
                         className={clsx(
-                          "flex flex-col gap-2 rounded-2xl border px-4 py-5 text-left transition-all",
+                          "flex flex-col gap-2 rounded-lg border px-4 py-5 text-left transition-all",
                           active
-                            ? "border-[#1086ad]/70 bg-[#1086ad]/12 text-white shadow-[0_30px_60px_rgba(6,12,24,0.65)]"
-                            : "border-white/10 bg-white/5 text-[#dfdecf] hover:border-[#1086ad]/50 hover:bg-white/10",
+                            ? "border-[#E8000D] bg-[#E8000D]/10 text-white"
+                            : "border-white/10 bg-white/5 text-[#A0A0A0] hover:border-[#E8000D]/40 hover:bg-white/10 hover:text-white",
                         )}
                       >
-                        <span className="text-lg font-semibold uppercase" style={{ fontFamily: "var(--font-condensed)" }}>
+                        <span className="text-lg font-semibold uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                           {model.label}
                         </span>
-                        <span className="text-xs text-[#9ba3c0]">{model.id}</span>
-                        <div className="text-[11px] uppercase tracking-[0.35em] text-[#7f8baf]">
+                        <span className="text-xs text-[#A0A0A0]">{model.id}</span>
+                        <div className="text-[11px] uppercase tracking-[0.35em] text-[#A0A0A0]">
                           Custo in/out ${model.inputCost.toFixed(2)} / ${model.outputCost.toFixed(2)}
                         </div>
                         {active ? (
-                          <span className="rounded-full border border-[#1086ad] px-3 py-1 text-center text-[10px] uppercase tracking-[0.4em] text-white">
+                          <span className="rounded-full border border-[#E8000D] px-3 py-1 text-center text-[10px] uppercase tracking-[0.4em] text-[#E8000D]">
                             Em uso
                           </span>
                         ) : null}

@@ -89,10 +89,10 @@ export default function DiaPage() {
 
   if (isLoading) {
     return (
-      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+      <main className="h-full overflow-y-auto bg-[#0A0A0A] text-white p-6">
         <Link
           href="/personal-trainer"
-          className="text-[#9ba3c0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
+          className="text-[#B0B0B0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
         >
           &#8592; Voltar ao plano
         </Link>
@@ -118,19 +118,19 @@ export default function DiaPage() {
 
   if (error) {
     return (
-      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+      <main className="h-full overflow-y-auto bg-[#0A0A0A] text-white p-6">
         <Link
           href="/personal-trainer"
-          className="text-[#9ba3c0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
+          className="text-[#B0B0B0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
         >
           &#8592; Voltar ao plano
         </Link>
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="text-5xl mb-4">&#9888;</div>
-          <p className="text-[#9ba3c0] mb-4">{error}</p>
+          <p className="text-[#B0B0B0] mb-4">{error}</p>
           <Link
             href="/personal-trainer"
-            className="text-[#1086ad] hover:text-white transition-colors underline"
+            className="text-[#E8000D] hover:text-white transition-colors underline"
           >
             Voltar ao plano
           </Link>
@@ -143,22 +143,22 @@ export default function DiaPage() {
 
   if (!workoutDay) {
     return (
-      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+      <main className="h-full overflow-y-auto bg-[#0A0A0A] text-white p-6">
         <Link
           href="/personal-trainer"
-          className="text-[#9ba3c0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
+          className="text-[#B0B0B0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
         >
           &#8592; Voltar ao plano
         </Link>
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="text-5xl mb-4">&#128197;</div>
           <h2 className="text-xl font-bold text-white mb-2">Dia não encontrado</h2>
-          <p className="text-[#9ba3c0] mb-4">
+          <p className="text-[#B0B0B0] mb-4">
             Não há treino cadastrado para <strong>{dayLabel}</strong>.
           </p>
           <Link
             href="/personal-trainer"
-            className="text-[#1086ad] hover:text-white transition-colors underline"
+            className="text-[#E8000D] hover:text-white transition-colors underline"
           >
             Voltar ao plano semanal
           </Link>
@@ -172,10 +172,10 @@ export default function DiaPage() {
   );
 
   return (
-    <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+    <main className="h-full overflow-y-auto bg-[#0A0A0A] text-white p-6">
       <Link
         href="/personal-trainer"
-        className="text-[#9ba3c0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
+        className="text-[#B0B0B0] hover:text-white flex items-center gap-2 mb-6 transition-colors"
       >
         &#8592; Voltar ao plano
       </Link>
@@ -183,12 +183,12 @@ export default function DiaPage() {
       <div className="mb-8">
         <h1
           className="text-3xl font-bold text-white"
-          style={{ fontFamily: "var(--font-condensed, sans-serif)" }}
+          style={{ fontFamily: "var(--font-heading, sans-serif)" }}
         >
           {dayLabel}
         </h1>
-        <p className="text-[#1086ad] text-lg mt-1">{workoutDay.focus}</p>
-        <p className="text-[#9ba3c0] text-sm mt-1">
+        <p className="text-[#E8000D] text-lg mt-1">{workoutDay.focus}</p>
+        <p className="text-[#B0B0B0] text-sm mt-1">
           {sortedExercises.length} exercício{sortedExercises.length !== 1 ? "s" : ""}
         </p>
       </div>

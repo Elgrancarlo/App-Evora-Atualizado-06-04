@@ -26,9 +26,7 @@ const tabs = [
     href: '/dieta',
     label: 'Dieta',
     icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} fill="none"
-        stroke="currentColor" strokeWidth={1.5} strokeLinecap="round"
-        strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
         <rect x="9" y="3" width="6" height="4" rx="1" />
         <path d="M9 12h6M9 16h4" />
@@ -60,7 +58,7 @@ export default function BottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-[#0a1628] border-t border-white/10"
+      className="fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-[#1C1C1C] border-t border-white/[0.06]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label="Navegação principal"
     >
@@ -73,13 +71,13 @@ export default function BottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`flex flex-col items-center justify-center gap-1 flex-1 h-full text-[10px] transition-colors ${
-                isActive ? 'text-[#1086ad]' : 'text-white/50 hover:text-white/80'
+              className={`flex flex-col items-center justify-center gap-1 flex-1 h-full text-[11px] font-medium transition-colors active:scale-95 transition-transform ${
+                isActive ? 'text-[#E8000D]' : 'text-white/40 hover:text-white/70'
               }`}
               aria-current={isActive ? 'page' : undefined}
             >
               {tab.icon}
-              <span>{tab.label}</span>
+              <span className="uppercase tracking-wider">{tab.label}</span>
             </Link>
           );
         })}

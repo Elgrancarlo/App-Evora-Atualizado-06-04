@@ -258,11 +258,11 @@ export function ChatPane() {
     function handleUserScroll(event: Event) {
       const target = event.target as HTMLElement;
       if (!target) return;
-      
+
       // Verifica se o usuário está scrollando para cima
       const { scrollTop, scrollHeight, clientHeight } = target;
       const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
-      
+
       // Se não está perto do fim, marca que o usuário scrollou
       if (!isNearBottom) {
         setUserHasScrolled(true);
@@ -273,7 +273,7 @@ export function ChatPane() {
     mainElement.addEventListener('scroll', handleUserScroll, { passive: true });
     mainElement.addEventListener('wheel', handleUserScroll, { passive: true });
     mainElement.addEventListener('touchmove', handleUserScroll, { passive: true });
-    
+
     return () => {
       mainElement.removeEventListener('scroll', handleUserScroll);
       mainElement.removeEventListener('wheel', handleUserScroll);
@@ -285,7 +285,7 @@ export function ChatPane() {
   useEffect(() => {
     const hasNewMessages = messages.length > lastMessageCountRef.current;
     lastMessageCountRef.current = messages.length;
-    
+
     // Faz scroll se: não scrollou manualmente OU se há novas mensagens
     if (!userHasScrolled || hasNewMessages) {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -307,8 +307,8 @@ export function ChatPane() {
 
   if (!authReady) {
     return (
-      <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#080d18] via-[#0c1324] to-[#05080f] px-4">
-        <p className="text-xs uppercase tracking-[0.45em] text-[#7f8baf]">Sincronizando credenciais…</p>
+      <div className="flex h-full items-center justify-center bg-[#141414] px-4">
+        <p className="text-xs uppercase tracking-[0.45em] text-[#999999]">Sincronizando credenciais…</p>
       </div>
     );
   }
@@ -317,21 +317,17 @@ export function ChatPane() {
     const authMessage = localLoginError || loginError;
     const pageConfig = getPageConfig();
     return (
-      <div className="relative h-full overflow-hidden bg-gradient-to-br from-[#05080f] via-[#0b1324] to-[#111a2d] px-4 py-10 sm:px-6 lg:px-10">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,rgba(32,51,109,0.22),transparent_55%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_8%,rgba(16,134,173,0.2),transparent_50%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.05),transparent)]" />
-
+      <div className="relative h-full overflow-hidden bg-[#141414] px-4 py-10 sm:px-6 lg:px-10">
         <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
           <div className="flex flex-col items-center gap-4">
-            <div className="flex items-center justify-center rounded-3xl bg-black/40 p-4 shadow-[0_20px_60px_rgba(16,134,173,0.35)] ring-1 ring-white/10">
+            <div className="flex items-center justify-center rounded-2xl bg-[#1E1E1E] border border-[#2A2A2A] p-4">
               <Image
                 src="/hawk_azul192.png"
                 alt="Hawk"
                 width={140}
                 height={140}
                 priority
-                className="h-28 w-28 drop-shadow-[0_20px_60px_rgba(16,134,173,0.45)]"
+                className="h-28 w-28"
                 style={{ objectFit: "contain" }}
               />
             </div>
@@ -339,36 +335,34 @@ export function ChatPane() {
               <div className="text-3xl mb-2">{pageConfig.icon}</div>
               <h1
                 className="text-4xl font-black uppercase leading-tight text-white sm:text-5xl"
-                style={{ fontFamily: "var(--font-condensed)" }}
+                style={{ fontFamily: "var(--font-heading)" }}
               >
                 {pageConfig.title}
               </h1>
-              <p className="text-sm text-[#1086ad] font-medium">{pageConfig.subtitle}</p>
+              <p className="text-sm text-[#E8000D] font-medium">{pageConfig.subtitle}</p>
             </div>
           </div>
 
           <section className="w-full max-w-xl text-left">
-            <div className="rounded-[32px] border border-white/15 bg-gradient-to-br from-[#090f1c]/95 via-[#101a32]/95 to-[#05080f]/95 p-6 text-[#dfdecf] shadow-[0_40px_100px_rgba(0,0,0,0.75)] ring-1 ring-white/10 sm:p-8">
+            <div className="rounded-2xl border border-[#2A2A2A] bg-[#1E1E1E] p-6 text-[#FFFFFF] sm:p-8">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] uppercase tracking-[0.5em] text-[#05adca]/70">Acesso restrito</p>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.35em] text-[#9ba3c0]">
+                <p className="text-[11px] uppercase tracking-wider text-[#E8000D]">Acesso restrito</p>
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#2A2A2A] bg-[#141414] px-3 py-1 text-[11px] uppercase tracking-[0.35em] text-[#999999]">
                   <span className="h-2 w-2 rounded-full bg-[#58d38f]" aria-hidden />
-                  <span className="transition hover:text-white">
-                    Coach AI
-                  </span>
+                  <span>Coach AI</span>
                 </span>
               </div>
               <h2
                 className="mt-3 text-3xl font-bold uppercase text-white sm:text-4xl"
-                style={{ fontFamily: "var(--font-condensed)" }}
+                style={{ fontFamily: "var(--font-heading)" }}
               >
                 Autenticação Requerida
               </h2>
-              <p className="mt-3 text-sm text-[#9ba3c0]">
+              <p className="mt-3 text-sm text-[#999999]">
                 {pageConfig.description}. Insira sua passkey para começar.
               </p>
               <form onSubmit={handleLoginSubmit} className="mt-6 space-y-4 sm:mt-8">
-                <label className="block text-[11px] uppercase tracking-[0.3em] text-[#7f8baf]">
+                <label className="block text-[11px] uppercase tracking-[0.3em] text-[#999999]">
                   Código secreto
                 </label>
                 <input
@@ -376,7 +370,7 @@ export function ChatPane() {
                   value={passkeyInput}
                   onChange={(event) => setPasskeyInput(event.target.value)}
                   placeholder="********"
-                  className="w-full rounded-2xl border border-white/15 bg-[#050b16] px-4 py-3 text-[16px] text-white placeholder:text-[#5f6785] focus:border-[#1086ad] focus:outline-none focus:ring-1 focus:ring-[#1086ad]"
+                  className="w-full rounded-xl border border-[#2A2A2A] bg-[#1E1E1E] px-4 py-3 text-[16px] text-white placeholder:text-[#666666] focus:border-[#E8000D] focus:outline-none focus:ring-1 focus:ring-[#E8000D]/30"
                 />
                 {authMessage ? (
                   <Alert variant="error" className="mt-3">
@@ -391,8 +385,8 @@ export function ChatPane() {
                   {isLoggingIn ? "Validando..." : `Iniciar ${pageConfig.title}`}
                 </Button>
               </form>
-              <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-xs text-[#9ba3c0]">
-                <p className="text-[11px] uppercase tracking-[0.35em] text-[#7f8baf]">Foco desta página</p>
+              <div className="mt-5 rounded-xl border border-[#2A2A2A] bg-[#141414] px-4 py-3 text-xs text-[#999999]">
+                <p className="text-[11px] uppercase tracking-[0.35em] text-[#999999]">Foco desta página</p>
                 <p className="mt-2">
                   {pageConfig.welcomeMessage}
                 </p>
@@ -405,33 +399,30 @@ export function ChatPane() {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-gradient-to-br from-[#05080f] via-[#0a1426] to-[#080d18]">
-      <header className="flex flex-col gap-1 border-b border-white/5 bg-[#090f1c]/85 px-4 py-2 text-[#dfdecf] shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:px-6 lg:py-4 lg:h-24 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+    <div className="flex h-full flex-col overflow-hidden bg-[#141414]">
+      <header className="flex flex-col gap-1 border-b border-[#2A2A2A] bg-[#141414] px-4 py-2 text-[#FFFFFF] sm:px-6 lg:py-4 lg:h-24 lg:flex-row lg:items-center lg:justify-between lg:px-10">
         <div className="space-y-1">
-          <div className="hidden lg:block text-[11px] uppercase tracking-[0.4em] text-[#05adca]/75">Painel de Controle</div>
-          <div className="text-base font-bold uppercase text-white lg:text-3xl" style={{ fontFamily: "var(--font-condensed)" }}>
+          <div className="hidden lg:block text-[11px] uppercase tracking-wide text-[#E8000D]">Painel de Controle</div>
+          <div className="text-base font-bold uppercase text-white lg:text-3xl" style={{ fontFamily: "var(--font-heading)" }}>
             Sessão {sessionLabel}
           </div>
         </div>
-        <div className="hidden lg:block text-[11px] uppercase tracking-[0.35em] text-[#7f8baf]">
+        <div className="hidden lg:block text-[11px] uppercase tracking-[0.35em] text-[#999999]">
           {hasActiveSession ? `${messages.length} mensagens registradas` : "Selecione uma thread"}
         </div>
       </header>
 
       <main
         ref={mainRef}
-        className="relative flex flex-1 flex-col gap-5 overflow-y-auto min-h-0 px-4 py-6 text-[#dfdecf] sm:px-6 lg:px-10"
+        className="relative flex flex-1 flex-col gap-5 overflow-y-auto min-h-0 px-4 py-6 text-[#FFFFFF] sm:px-6 lg:px-10"
       >
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(32,51,109,0.22),transparent_60%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(242,101,49,0.12),transparent_55%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.04),transparent)]" />
         <div className="relative flex-1 space-y-4">
           {!hasActiveSession ? (
             <div className="flex h-full items-center justify-center">
-              <Card className="w-full max-w-3xl border border-white/15 bg-[rgba(9,14,26,0.92)] text-white shadow-[0_45px_120px_rgba(0,0,0,0.65)]">
+              <Card className="w-full max-w-3xl bg-[#1E1E1E] border border-[#2A2A2A] text-white">
                 <CardHeader className="text-center">
-                  <p className="text-[11px] uppercase tracking-[0.4em] text-[#05adca]/70">Seleção de Thread</p>
-                  <h2 className="text-3xl font-bold uppercase" style={{ fontFamily: "var(--font-condensed)" }}>
+                  <p className="text-[11px] uppercase tracking-wide text-[#E8000D]">Seleção de Thread</p>
+                  <h2 className="text-3xl font-bold uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                     Inicie sua conversa
                   </h2>
                 </CardHeader>
@@ -442,35 +433,35 @@ export function ChatPane() {
                       onClick={handleCreateSession}
                       disabled={isLoading}
                       className={clsx(
-                        "flex h-44 flex-col justify-between rounded-3xl border px-5 py-4 text-left transition-all",
-                        "border-[#1086ad]/70 bg-[#1086ad]/12 text-white shadow-[0_30px_70px_rgba(6,12,24,0.65)] disabled:opacity-50",
+                        "flex h-44 flex-col justify-between rounded-2xl border px-5 py-4 text-left transition-all",
+                        "border-[#E8000D]/30 bg-[#E8000D]/10 text-white hover:border-[#E8000D]/60 disabled:opacity-50",
                       )}
                     >
-                      <span className="text-xl font-semibold uppercase" style={{ fontFamily: "var(--font-condensed)" }}>
+                      <span className="text-xl font-semibold uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                         Nova Conversa
                       </span>
-                      <span className="text-xs uppercase tracking-[0.35em] text-[#f5c7b4]">Começar agora</span>
+                      <span className="text-xs uppercase tracking-[0.35em] text-[#E8000D]">Começar agora</span>
                     </button>
                     <Link
                       href="/history"
-                      className="flex h-44 flex-col justify-between rounded-3xl border border-white/15 px-5 py-4 text-left text-[#dfdecf] transition hover:border-white/40 hover:bg-white/5"
+                      className="flex h-44 flex-col justify-between rounded-2xl border border-[#2A2A2A] px-5 py-4 text-left text-[#FFFFFF] transition hover:border-[#E8000D]/30 hover:bg-[#E8000D]/5"
                     >
-                      <span className="text-xl font-semibold uppercase" style={{ fontFamily: "var(--font-condensed)" }}>
+                      <span className="text-xl font-semibold uppercase" style={{ fontFamily: "var(--font-heading)" }}>
                         Pesquisar Thread
                       </span>
-                      <span className="text-xs uppercase tracking-[0.35em] text-[#7f8baf]">Localize sessões passadas</span>
+                      <span className="text-xs uppercase tracking-[0.35em] text-[#999999]">Localize sessões passadas</span>
                     </Link>
                   </div>
                 </CardContent>
               </Card>
             </div>
           ) : isLoading ? (
-            <Card className="border border-white/12 bg-white/5 text-center text-[#9ba3c0]">
+            <Card className="bg-[#1E1E1E] border border-[#2A2A2A] text-center text-[#999999]">
               <CardHeader>Carregando sessões</CardHeader>
               <CardContent>Aguarde enquanto conectamos ao LangGraph.</CardContent>
             </Card>
           ) : messages.length === 0 ? (
-            <Card className="border border-dashed border-white/15 bg-transparent text-center text-[#7f8baf]">
+            <Card className="border border-dashed border-[#2A2A2A] bg-transparent text-center text-[#999999]">
               <CardContent>Envie uma mensagem para começar com seu {getPageConfig().title}.</CardContent>
             </Card>
           ) : (
@@ -481,19 +472,19 @@ export function ChatPane() {
                 <article
                   key={message.id}
                   className={clsx(
-                    "w-full max-w-full rounded-[28px] border px-5 py-5 text-sm leading-relaxed shadow-[0_25px_70px_rgba(0,0,0,0.55)] transition-all sm:px-6 md:max-w-3xl",
+                    "w-full max-w-full rounded-2xl border px-4 py-3 text-sm leading-relaxed transition-all md:max-w-3xl",
                     isAssistant
-                      ? "border-white/10 bg-gradient-to-br from-[#111a2d]/90 to-[#0a0f1d]/90 text-[#f6f7fb]"
-                      : "border-[#1086ad]/60 bg-[#1086ad]/12 text-[#ecf6ff] ring-1 ring-[#1086ad]/30 sm:ml-auto",
+                      ? "bg-[#1E1E1E] border-[#2A2A2A] text-[#f6f7fb]"
+                      : "bg-[#E8000D]/10 border-[#E8000D]/20 text-[#ecf6ff] sm:ml-auto",
                   )}
                 >
-                  <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-[0.35em] text-[#7f8baf]">
+                  <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-[0.35em] text-[#999999]">
                     <span>{message.role === "assistant" ? getPageConfig().title : "Você"}</span>
-                    <span className="text-[#5c6383]">{new Date(message.timestamp).toLocaleTimeString()}</span>
+                    <span className="text-[#666666]">{new Date(message.timestamp).toLocaleTimeString()}</span>
                   </div>
                   {isAssistant ? (
                     isThinking ? (
-                      <div className="flex items-center gap-2 italic text-[#9ba3c0]">
+                      <div className="flex items-center gap-2 italic text-[#999999]">
                         <span className="animate-pulse">Pensando...</span>
                       </div>
                     ) : (
@@ -504,7 +495,7 @@ export function ChatPane() {
                             a: ({ ...props }) => (
                               <a
                                 {...props}
-                                className="font-semibold text-[#05adca] underline decoration-[#05adca]/60 underline-offset-4 hover:text-white"
+                                className="font-semibold text-[#E8000D] underline decoration-[#E8000D]/60 underline-offset-4 hover:text-white"
                                 target="_blank"
                                 rel="noreferrer"
                               />
@@ -514,7 +505,7 @@ export function ChatPane() {
                               return isInline ? (
                                 <code
                                   className={clsx(
-                                    "rounded bg-[#1a2236] px-1.5 py-0.5 text-[13px] text-[#f6f7fb]",
+                                    "rounded bg-[#141414] px-1.5 py-0.5 text-[13px] text-[#f6f7fb] border border-[#2A2A2A]",
                                     className,
                                   )}
                                   {...props}
@@ -523,7 +514,7 @@ export function ChatPane() {
                                 </code>
                               ) : (
                                 <pre
-                                  className="overflow-x-auto rounded-2xl border border-white/10 bg-[#050912] p-4 text-[13px] text-[#dfdecf]"
+                                  className="overflow-x-auto rounded-xl border border-[#2A2A2A] bg-[#141414] p-4 text-[13px] text-[#FFFFFF]"
                                 >
                                   <code className={className} {...props}>{children}</code>
                                 </pre>
@@ -554,33 +545,33 @@ export function ChatPane() {
 
       {hasActiveSession ? (
         <footer
-          className="border-t border-white/5 bg-[#090f1c]/80 px-4 pt-5 backdrop-blur-2xl sm:px-6 lg:px-10"
+          className="border-t border-[#2A2A2A] bg-[#141414] px-4 pt-5 sm:px-6 lg:px-10"
           style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
         >
           <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
             <div className="flex-1">
-              <label className="mb-2 block text-[11px] uppercase tracking-[0.35em] text-[#7f8baf]">
+              <label className="mb-2 block text-[11px] uppercase tracking-[0.35em] text-[#999999]">
                 Sua Pergunta ou Meta
               </label>
 
               {/* Preview da imagem selecionada - apenas na calculadora */}
               {(pathname === "/calculadora" || pathname === "/coach") && imagePreview && (
-                <div className="mb-2 flex items-center gap-3 rounded-xl border border-[#1086ad]/30 bg-[#1086ad]/10 px-3 py-2">
+                <div className="mb-2 flex items-center gap-3 rounded-xl border border-[#E8000D]/30 bg-[#E8000D]/10 px-3 py-2">
                   <Image
                     src={imagePreview}
                     alt="Preview"
                     width={48}
                     height={48}
-                    className="h-12 w-12 rounded-lg border border-white/20 object-cover flex-shrink-0"
+                    className="h-12 w-12 rounded-lg border border-[#2A2A2A] object-cover flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-[#05adca] font-medium">📸 Imagem selecionada</p>
-                    <p className="text-[11px] text-[#9ba3c0] truncate">Pronta para análise nutricional</p>
+                    <p className="text-xs text-[#E8000D] font-medium">Imagem selecionada</p>
+                    <p className="text-[11px] text-[#999999] truncate">Pronta para análise nutricional</p>
                   </div>
                   <button
                     type="button"
                     onClick={removeSelectedImage}
-                    className="flex-shrink-0 rounded-full bg-red-500/80 text-white h-8 w-8 flex items-center justify-center text-sm font-bold hover:bg-red-600 transition-colors"
+                    className="flex-shrink-0 rounded-xl bg-[#E8000D] text-white h-11 w-11 flex items-center justify-center text-sm font-bold hover:bg-[#CC0009] transition-colors"
                   >
                     ×
                   </button>
@@ -595,7 +586,7 @@ export function ChatPane() {
                   ? "Adicione um comentário sobre a imagem (opcional) ou deixe em branco para análise automática..."
                   : (isLoading ? "Carregando..." : getPageConfig().placeholder)
                 }
-                className="min-h-[56px] max-h-[200px] h-28 w-full resize-none rounded-2xl border border-white/15 bg-gradient-to-br from-[#070b14] to-[#111b33] px-5 py-4 text-[16px] text-white placeholder:text-[#5c6383] shadow-[0_35px_80px_rgba(0,0,0,0.55)] focus:border-[#1086ad] focus:outline-none focus:ring-2 focus:ring-[#1086ad]/70 sm:h-32 lg:h-[110px]"
+                className="min-h-[56px] max-h-[200px] h-28 w-full resize-none rounded-xl border border-[#2A2A2A] bg-[#1E1E1E] px-5 py-4 text-[16px] text-white placeholder:text-[#666666] focus:border-[#E8000D] focus:outline-none focus:ring-1 focus:ring-[#E8000D]/30 sm:h-32 lg:h-[110px]"
                 disabled={isLoading}
               />
 
@@ -609,8 +600,8 @@ export function ChatPane() {
                       onChange={handleImageSelect}
                       className="absolute inset-0 opacity-0 cursor-pointer"
                     />
-                    <span className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.35em] text-white hover:border-[#1086ad] hover:bg-[#1086ad]/10 transition-all">
-                      📸 Galeria
+                    <span className="inline-flex items-center gap-2 rounded-xl border border-[#2A2A2A] bg-transparent px-4 py-2 text-xs uppercase tracking-[0.35em] text-white hover:border-[#E8000D] hover:bg-[#E8000D]/5 transition-all">
+                      Galeria
                     </span>
                   </label>
 
@@ -622,8 +613,8 @@ export function ChatPane() {
                       onChange={handleImageSelect}
                       className="absolute inset-0 opacity-0 cursor-pointer"
                     />
-                    <span className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.35em] text-white hover:border-[#1086ad] hover:bg-[#1086ad]/10 transition-all">
-                      📷 Câmera
+                    <span className="inline-flex items-center gap-2 rounded-xl border border-[#2A2A2A] bg-transparent px-4 py-2 text-xs uppercase tracking-[0.35em] text-white hover:border-[#E8000D] hover:bg-[#E8000D]/5 transition-all">
+                      Câmera
                     </span>
                   </label>
 
@@ -631,9 +622,9 @@ export function ChatPane() {
                     <button
                       type="button"
                       onClick={removeSelectedImage}
-                      className="inline-flex items-center gap-2 rounded-xl border border-red-500/50 bg-red-500/10 px-4 py-2 text-xs uppercase tracking-[0.35em] text-red-300 hover:border-red-500 hover:bg-red-500/20 transition-all"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#E8000D]/30 bg-[#E8000D]/10 px-4 py-2 text-xs uppercase tracking-[0.35em] text-[#E8000D] hover:border-[#E8000D] hover:bg-[#E8000D]/20 transition-all"
                     >
-                      🗑️ Remover
+                      Remover
                     </button>
                   )}
                 </div>
@@ -649,9 +640,9 @@ export function ChatPane() {
               </Button>
             </div>
           </form>
-          <div className="mt-3 text-[11px] uppercase tracking-[0.3em] text-[#7f8baf]">
+          <div className="mt-3 text-[11px] uppercase tracking-[0.3em] text-[#999999]">
             Sessão atual: <span className="text-white">{sessionLabel}</span>
-            {selectedImage && (pathname === "/calculadora" || pathname === "/coach") && <span className="ml-4 text-[#05adca]">📸 Foto selecionada</span>}
+            {selectedImage && (pathname === "/calculadora" || pathname === "/coach") && <span className="ml-4 text-[#E8000D]">Foto selecionada</span>}
           </div>
         </footer>
       ) : null}

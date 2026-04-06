@@ -21,72 +21,84 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#05080f] via-[#0b1324] to-[#111a2d] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm mx-4 sm:max-w-md sm:mx-auto space-y-8 bg-[#0f1f38] rounded-2xl border border-white/10 shadow-[0_25px_80px_rgba(0,0,0,0.6)] p-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-white">
-            Entre na sua conta
-          </h2>
-          <p className="mt-2 text-center text-sm text-white/60">
-            Acesse o Coach AI
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#141414] flex items-center justify-center p-4">
+      <div className="w-full max-w-sm sm:max-w-md">
 
-        {loginError && (
-          <div className="bg-red-500/10 border border-red-500/40 text-red-300 px-4 py-3 rounded-xl">
-            {loginError}
-          </div>
-        )}
-
-        <form className="mt-8 space-y-6" onSubmit={handleEmailLogin}>
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-white/70">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="mt-1 block w-full px-3 py-2 border border-white/10 rounded-lg bg-[#0a1628] text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-[#1086ad]/70 focus:border-[#1086ad] text-[16px]"
-              placeholder="Digite seu email"
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-white/70">
-              Senha
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="mt-1 block w-full px-3 py-2 border border-white/10 rounded-lg bg-[#0a1628] text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-[#1086ad]/70 focus:border-[#1086ad] text-[16px]"
-              placeholder="Digite sua senha"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={isLoggingIn}
-            className="w-full flex justify-center py-3 px-4 rounded-2xl text-[16px] font-medium text-white bg-[#1086ad] hover:bg-[#0e7496] disabled:opacity-50 transition-colors"
+        {/* Logo / Brand */}
+        <div className="text-center mb-8">
+          <h1
+            className="text-3xl font-black uppercase text-white tracking-tight"
+            style={{ fontFamily: "var(--font-heading, sans-serif)" }}
           >
-            {isLoggingIn ? "Entrando..." : "Entrar"}
-          </button>
-        </form>
-
-        <div className="text-center">
-          <p className="text-sm text-white/60">
-            Não tem uma conta?{" "}
-            <button
-              onClick={() => router.push("/register")}
-              className="font-medium text-[#1086ad] hover:text-[#05adca] transition-colors"
-            >
-              Cadastre-se
-            </button>
-          </p>
+            Coach AI
+          </h1>
+          <p className="text-[#999999] text-sm mt-1">Sua jornada de saúde começa aqui</p>
         </div>
+
+        {/* Card */}
+        <div className="bg-[#1E1E1E] border border-[#2A2A2A] rounded-2xl p-8 space-y-6">
+          <div>
+            <h2 className="text-xl font-bold text-white">Entre na sua conta</h2>
+            <p className="text-[#999999] text-sm mt-1">Acesse o Coach AI</p>
+          </div>
+
+          {loginError && (
+            <div className="bg-[#E8000D]/10 border border-[#E8000D]/30 text-red-300 px-4 py-3 rounded-xl text-sm">
+              {loginError}
+            </div>
+          )}
+
+          <form className="space-y-4" onSubmit={handleEmailLogin}>
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-[#999999] mb-1.5">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full px-4 py-3 bg-[#1C1C1C] border border-[#2A2A2A] rounded-xl text-white placeholder-[#999999] focus:outline-none focus:border-[#E8000D] transition-colors text-[16px]"
+                placeholder="seu@email.com"
+              />
+            </div>
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-[#999999] mb-1.5">
+                Senha
+              </label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="w-full px-4 py-3 bg-[#1C1C1C] border border-[#2A2A2A] rounded-xl text-white placeholder-[#999999] focus:outline-none focus:border-[#E8000D] transition-colors text-[16px]"
+                placeholder="Sua senha"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isLoggingIn}
+              className="w-full py-3 px-4 rounded-xl bg-[#E8000D] text-white font-semibold hover:bg-[#c40009] disabled:opacity-50 transition-colors text-[16px]"
+            >
+              {isLoggingIn ? "Entrando..." : "Entrar"}
+            </button>
+          </form>
+
+          <div className="text-center pt-2 border-t border-[#2A2A2A]">
+            <p className="text-sm text-[#999999]">
+              Não tem uma conta?{" "}
+              <button
+                onClick={() => router.push("/register")}
+                className="font-semibold text-[#E8000D] hover:text-white transition-colors"
+              >
+                Cadastre-se
+              </button>
+            </p>
+          </div>
+        </div>
+
       </div>
     </div>
   );

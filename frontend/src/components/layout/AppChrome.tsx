@@ -26,8 +26,7 @@ export function AppChrome({ children }: AppChromeProps) {
 
   if (isTermsPage) {
     return (
-      <div className="relative min-h-screen bg-gradient-to-br from-[#05080f] via-[#0a1426] to-[#080d18] text-[#dfdecf]">
-        <div className="hawk-grid absolute inset-0" aria-hidden />
+      <div className="relative min-h-screen bg-[#141414] text-[#A0A0A0]">
         <main className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">{children}</main>
       </div>
     );
@@ -35,17 +34,15 @@ export function AppChrome({ children }: AppChromeProps) {
 
   if (isHomePage && !token) {
     return (
-      <div className="relative h-screen overflow-hidden" style={{ height: '100svh' }}>
-        <div className="hawk-grid absolute inset-0" aria-hidden />
+      <div className="relative h-screen overflow-hidden bg-[#141414]" style={{ height: '100svh' }}>
         <AttributionBeacon />
-        <main className="h-full overflow-y-auto backdrop-blur-sm">{children}</main>
+        <main className="h-full overflow-y-auto">{children}</main>
       </div>
     );
   }
 
   return (
-    <div className="relative h-screen overflow-hidden" style={{ height: '100svh' }}>
-      <div className="hawk-grid absolute inset-0" aria-hidden />
+    <div className="relative h-screen overflow-hidden bg-[#141414]" style={{ height: '100svh' }}>
       <AttributionBeacon />
       <div className="relative flex h-full flex-col lg:flex-row">
         <OfflineIndicator />
@@ -55,7 +52,7 @@ export function AppChrome({ children }: AppChromeProps) {
 
         <div className="flex min-h-0 flex-1 flex-col lg:h-full">
           <TopBar onToggleSidebar={() => setIsSidebarOpen(true)} />
-          <main className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col backdrop-blur-sm pb-16 lg:pb-0">{children}</main>
+          <main className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col pb-16 lg:pb-0">{children}</main>
         </div>
 
         {/* Mobile sidebar */}
@@ -70,7 +67,7 @@ export function AppChrome({ children }: AppChromeProps) {
           <button
             type="button"
             onClick={closeSidebar}
-            className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-[11px] uppercase tracking-[0.35em] text-white hover:border-[#1086ad]"
+            className="absolute right-3 top-3 rounded-full border border-white/20 bg-[#1C1C1C] px-3 py-1 text-[11px] uppercase tracking-[0.35em] text-white hover:border-[#E8000D]"
           >
             Fechar
           </button>
@@ -79,7 +76,7 @@ export function AppChrome({ children }: AppChromeProps) {
         {isSidebarOpen ? (
           <button
             type="button"
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-black/60 lg:hidden"
             onClick={closeSidebar}
             aria-label="Fechar navegação"
           />

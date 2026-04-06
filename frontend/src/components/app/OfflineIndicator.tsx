@@ -19,7 +19,7 @@ export function OfflineIndicator() {
   if (isOnline) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[999] bg-red-900/90 backdrop-blur-sm text-white text-xs py-2 text-center font-medium">
+    <div className="fixed top-0 left-0 right-0 z-[999] bg-[#1C1C1C] border-b border-[#E8000D]/40 text-white backdrop-blur-sm text-xs py-2 text-center font-medium">
       Sem conexão — funcionalidade limitada
     </div>
   );

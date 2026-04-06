@@ -5,9 +5,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        display: ["var(--font-display)"],
-        mono: ["var(--font-mono)"],
+        sans: ["var(--font-sans)", "system-ui"],
+        heading: ["var(--font-heading)", "system-ui"],
+        mono: ["var(--font-mono)", "monospace"],
       },
     },
   },

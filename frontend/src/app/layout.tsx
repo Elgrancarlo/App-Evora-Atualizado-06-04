@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Open_Sans, Roboto_Condensed } from "next/font/google";
+import { DM_Sans, Outfit } from "next/font/google";
 import "./globals.css";
 import { GenesisUIProvider } from "@/state/useGenesisUI";
 import { AuthProvider } from "@/state/useAuth";
 import { AppChrome } from "@/components/layout/AppChrome";
 
-const openSans = Open_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans" });
-const robotoCondensed = Roboto_Condensed({ subsets: ["latin"], weight: ["300", "400", "700"], variable: "--font-condensed" });
+const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans" });
+const outfit = Outfit({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-heading" });
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0f172a",
+  themeColor: "#0A0A0A",
 };
 
 export const metadata: Metadata = {
@@ -46,12 +46,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className="bg-slate-950">
+    <html lang="pt-BR" className="bg-[#0A0A0A]">
       <head>
         <meta name="application-name" content="Coach AI" />
       </head>
       <body
-        className={`${openSans.variable} ${robotoCondensed.variable} antialiased text-[#dfdecf]`}
+        className={`${dmSans.variable} ${outfit.variable} antialiased text-[#B0B0B0]`}
         suppressHydrationWarning
       >
         <AuthProvider>

@@ -32,15 +32,15 @@ export function InstallPrompt() {
   if (!showPrompt) return null;
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 z-50 rounded-2xl border border-[#1086ad]/40 bg-[#0a1e3d] p-4 shadow-2xl">
+    <div className="fixed bottom-20 left-4 right-4 z-50 bg-[#1E1E1E] border border-white/10 rounded-2xl p-4 shadow-2xl">
       <div className="mb-3 flex items-center gap-3">
         <div className="text-2xl">📲</div>
         <div>
           <p className="text-sm font-semibold text-white">Adicione a Home Screen</p>
-          <p className="text-xs text-[#7f8baf]">Acesse o Coach AI como um app</p>
+          <p className="text-xs text-[#B0B0B0]">Acesse o Coach AI como um app</p>
         </div>
       </div>
-      <p className="mb-4 text-xs text-[#9ba3c0]">
+      <p className="mb-4 text-xs text-[#B0B0B0]">
         Toque em{' '}
         <span className="inline-block rounded bg-white/10 px-1.5 py-0.5 font-medium text-white">
           Compartilhar
@@ -52,7 +52,7 @@ export function InstallPrompt() {
       </p>
       <button
         onClick={dismiss}
-        className="w-full rounded-xl bg-[#1086ad]/20 py-2 text-xs font-medium text-[#1086ad] hover:bg-[#1086ad]/30"
+        className="w-full rounded-xl bg-[#E8000D]/20 py-2 text-xs font-medium text-[#E8000D] hover:bg-[#E8000D]/30"
       >
         Entendido
       </button>

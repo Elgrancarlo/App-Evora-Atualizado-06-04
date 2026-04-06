@@ -10,16 +10,16 @@ const DAY_ORDER = ["segunda", "terca", "quarta", "quinta", "sexta", "sabado", "d
 
 const DAY_LABELS: Record<string, string> = {
   segunda: "Segunda",
-  terca: "Terça",
+  terca: "Terca",
   quarta: "Quarta",
   quinta: "Quinta",
   sexta: "Sexta",
-  sabado: "Sábado",
+  sabado: "Sabado",
   domingo: "Domingo",
 };
 
 const MEAL_LABELS: Record<string, string> = {
-  cafe_da_manha: "Café da manhã",
+  cafe_da_manha: "Café",
   almoco: "Almoço",
   lanche_tarde: "Lanche",
   jantar: "Jantar",
@@ -118,7 +118,6 @@ export default function DietaPage() {
       const threadData = await threadRes.json();
       const threadId = threadData.thread?.thread_id || threadData.thread_id;
       if (!threadId) throw new Error("ID da conversa não encontrado");
-
       const streamRes = await fetch(`/api/threads/${threadId}/stream`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -143,17 +142,17 @@ export default function DietaPage() {
 
   if (isLoading) {
     return (
-      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+      <main className="h-full overflow-y-auto bg-[#141414] text-white p-6">
         <div className="mb-8">
-          <div className="h-8 w-56 bg-white/10 rounded animate-pulse mb-2" />
-          <div className="h-4 w-64 bg-white/10 rounded animate-pulse" />
+          <div className="h-8 w-56 bg-[#2A2A2A] rounded animate-pulse mb-2" />
+          <div className="h-4 w-64 bg-[#2A2A2A] rounded animate-pulse" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {[1,2,3,4,5,6,7].map((i) => (
-            <div key={i} className="rounded-2xl border border-white/10 bg-white/5 p-6 animate-pulse">
-              <div className="h-3 w-16 bg-white/10 rounded mb-3" />
+            <div key={i} className="rounded-2xl border border-[#2A2A2A] bg-[#1E1E1E] p-6 animate-pulse">
+              <div className="h-3 w-16 bg-[#2A2A2A] rounded mb-3" />
               <div className="space-y-2">
-                {[1,2,3,4].map((j) => <div key={j} className="h-3 w-full bg-white/10 rounded" />)}
+                {[1,2,3,4].map((j) => <div key={j} className="h-3 w-full bg-[#2A2A2A] rounded" />)}
               </div>
             </div>
           ))}
@@ -164,13 +163,13 @@ export default function DietaPage() {
 
   if (isGenerating) {
     return (
-      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6 flex items-center justify-center">
+      <main className="h-full overflow-y-auto bg-[#141414] text-white p-6 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block w-12 h-12 border-4 border-[#1086ad]/30 border-t-[#1086ad] rounded-full animate-spin mb-6" />
-          <h2 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: "var(--font-condensed, sans-serif)" }}>
+          <div className="inline-block w-12 h-12 border-4 border-[#E8000D]/30 border-t-[#E8000D] rounded-full animate-spin mb-6" />
+          <h2 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: "var(--font-heading, sans-serif)" }}>
             Criando seu plano alimentar...
           </h2>
-          <p className="text-[#9ba3c0]">Seu Coach está preparando sua dieta personalizada</p>
+          <p className="text-[#999999]">Seu Coach está preparando sua dieta personalizada</p>
         </div>
       </main>
     );
@@ -178,18 +177,20 @@ export default function DietaPage() {
 
   if (!hasPlan || !plan) {
     return (
-      <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6 flex items-center justify-center">
+      <main className="h-full overflow-y-auto bg-[#141414] text-white p-6 flex items-center justify-center">
         <div className="text-center max-w-md">
-          <div className="text-6xl mb-6">🥗</div>
-          <h2 className="text-3xl font-bold text-white mb-3" style={{ fontFamily: "var(--font-condensed, sans-serif)" }}>
+          <div className="w-16 h-16 bg-[#1E1E1E] border border-[#2A2A2A] rounded-2xl flex items-center justify-center mx-auto mb-6 text-3xl">
+            🥗
+          </div>
+          <h2 className="text-3xl font-bold text-white mb-3" style={{ fontFamily: "var(--font-heading, sans-serif)" }}>
             Nenhum plano alimentar
           </h2>
-          <p className="text-[#9ba3c0] mb-8 leading-relaxed">
+          <p className="text-[#999999] mb-8 leading-relaxed">
             Gere seu plano alimentar semanal personalizado com base no seu perfil, objetivos e restrições alimentares.
           </p>
           <button
             onClick={handleGeneratePlan}
-            className="px-8 py-3 rounded-2xl bg-[#1086ad] hover:bg-[#0d6b87] text-white font-semibold transition-colors"
+            className="px-8 py-3 rounded-xl bg-[#E8000D] hover:bg-[#c40009] text-white font-semibold transition-colors"
           >
             Gerar Meu Plano Alimentar
           </button>
@@ -203,14 +204,16 @@ export default function DietaPage() {
   );
 
   return (
-    <main className="h-full overflow-y-auto bg-gradient-to-b from-[#111a32]/90 via-[#0c1324]/92 to-[#080f1b]/95 text-white p-6">
+    <main className="h-full overflow-y-auto bg-[#141414] text-white p-6">
+      {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white" style={{ fontFamily: "var(--font-condensed, sans-serif)" }}>
-          Seu Plano Alimentar
+        <h1 className="text-2xl font-black uppercase text-white" style={{ fontFamily: "var(--font-heading, sans-serif)" }}>
+          Plano Alimentar
         </h1>
-        <p className="text-[#9ba3c0] text-sm mt-1">Clique no dia para ver as refeições completas</p>
+        <p className="text-[#999999] text-sm mt-1">Clique no dia para ver as refeições completas</p>
       </div>
 
+      {/* Grid de dias */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-10">
         {sortedDays.map((day) => {
           const mealsSorted = [...day.meals].sort((a, b) => a.order_index - b.order_index);
@@ -218,15 +221,15 @@ export default function DietaPage() {
             <Link
               key={day.id}
               href={`/dieta/${day.day_of_week}`}
-              className="rounded-2xl border border-white/10 bg-white/5 hover:border-[#1086ad]/50 hover:bg-white/10 transition-all cursor-pointer p-5 flex flex-col gap-3 no-underline"
+              className="rounded-2xl border border-[#2A2A2A] bg-[#1E1E1E] hover:border-[#E8000D]/50 transition-all cursor-pointer p-5 flex flex-col gap-3 no-underline group"
             >
-              <span className="text-[#1086ad] text-xs font-bold uppercase tracking-widest">
+              <span className="text-[#E8000D] text-xs font-bold uppercase tracking-wide">
                 {DAY_LABELS[day.day_of_week] || day.day_of_week}
               </span>
               <div className="space-y-1.5">
                 {mealsSorted.map((meal) => (
                   <div key={meal.id} className="flex items-start gap-2">
-                    <span className="text-[10px] text-[#9ba3c0] mt-0.5 w-16 shrink-0">
+                    <span className="text-[10px] text-[#999999] mt-0.5 w-14 shrink-0">
                       {MEAL_LABELS[meal.meal_type] || meal.meal_type}
                     </span>
                     <span className="text-xs text-white/70 line-clamp-1">
@@ -236,7 +239,7 @@ export default function DietaPage() {
                   </div>
                 ))}
               </div>
-              <span className="mt-auto text-sm text-[#1086ad] flex items-center gap-1">
+              <span className="mt-auto text-sm text-[#E8000D] group-hover:text-white transition-colors flex items-center gap-1">
                 Ver refeições →
               </span>
             </Link>
@@ -244,11 +247,12 @@ export default function DietaPage() {
         })}
       </div>
 
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-6 border-t border-white/10">
-        <p className="text-[#9ba3c0] text-sm">Plano criado em {formatDate(plan.created_at)}</p>
+      {/* Footer */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-6 border-t border-[#2A2A2A]">
+        <p className="text-[#999999] text-sm">Plano criado em {formatDate(plan.created_at)}</p>
         <button
           onClick={handleGeneratePlan}
-          className="text-sm text-[#9ba3c0] hover:text-[#1086ad] transition-colors underline"
+          className="text-sm text-[#999999] hover:text-[#E8000D] transition-colors underline"
         >
           Gerar Novo Plano
         </button>
